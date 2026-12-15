@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -54,6 +54,29 @@
 
     .logo span {
       color: var(--accent);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .currency-select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .currency-select:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
     .wallet-bar {
@@ -243,15 +266,28 @@
 
   <header>
     <div class="logo">⚡ <span>LifeOS</span></div>
-    <div class="wallet-bar">
-      <span class="lcai-badge">Wallet: <strong id="lcai-balance">500</strong> $LCAI</span>
-      <button class="btn-lcai" onclick="topUpLCAI()">+ Top Up 500 $LCAI</button>
+    <div class="header-controls">
+      <select id="currency-select" class="currency-select" onchange="changeCurrency(this.value)" title="Select Currency">
+        <option value="£">£ GBP</option>
+        <option value="$">$ USD</option>
+        <option value="€">€ EUR</option>
+        <option value="₹">₹ INR</option>
+        <option value="CN¥">CN¥ CNY</option>
+        <option value="JP¥">JP¥ JPY</option>
+        <option value="₩">₩ KRW</option>
+        <option value="A$">A$ AUD</option>
+        <option value="C$">C$ CAD</option>
+      </select>
+      <div class="wallet-bar">
+        <span class="lcai-badge">Wallet: <strong id="lcai-balance">500</strong> $LCAI</span>
+        <button class="btn-lcai" onclick="topUpLCAI()">+ Top Up 500 $LCAI</button>
+      </div>
     </div>
   </header>
 
   <!-- Smart AI Command Bar -->
   <section class="ai-box">
-    <h2>Ask LifeOS (e.g. "Add bill Internet £45", "Buy milk and eggs", "Remind me Dentist Friday 2pm", or ask a decision)</h2>
+    <h2>Ask LifeOS (e.g. "Add bill Internet 45", "Buy milk and eggs", "Remind me Dentist Friday 2pm", or ask a decision)</h2>
     <div class="input-row">
       <input type="text" id="command-input" placeholder="Type a task, bill, grocery item, or everyday question..." onkeydown="if(event.key==='Enter') handleCommand()" />
       <button class="btn-primary" onclick="handleCommand()">Send (Free)</button>
@@ -267,11 +303,11 @@
     <div class="card">
       <div>
         <div class="card-header">
-          <h3>💷 Bills & Budget</h3>
+          <h3>💳 Bills & Budget</h3>
           <span class="tag">Free Tracking</span>
         </div>
         <div class="budget-summary">
-          <span>Monthly Budget: <strong>£1,500</strong></span>
+          <span>Monthly Budget: <strong id="monthly-budget">£1,500</strong></span>
           <span>Bills Total: <strong id="bills-total">£0</strong></span>
         </div>
         <ul id="bills-list"></ul>
@@ -318,17 +354,34 @@
     // Load saved data or set starter defaults
     let state = JSON.parse(localStorage.getItem('lifeos_data')) || {
       lcai: 500,
+      currency: '£',
+      monthlyBudget: 1500,
       bills: [
         { name: 'Electricity & Gas', amount: 115 },
-        { name: 'Council Tax', amount: 140 }
+        { name: 'Internet & Mobile', amount: 55 }
       ],
       shopping: ['Oat milk', 'Sourdough bread', 'Coffee beans'],
-      reminders: ['MOT car check — Thursday 10:00 AM', 'Call Mum — Sunday afternoon']
+      reminders: ['Car service check — Thursday 10:00 AM', 'Call family — Sunday afternoon']
     };
+
+    if (!state.currency) state.currency = '£';
+    if (!state.monthlyBudget) state.monthlyBudget = 1500;
+
+    function formatMoney(amount) {
+      return `${state.currency}${Number(amount).toLocaleString()}`;
+    }
+
+    function changeCurrency(newSymbol) {
+      state.currency = newSymbol;
+      saveAndRender();
+      showReply(`🌍 Currency switched to <strong>${newSymbol}</strong> across your LifeOS dashboard.`);
+    }
 
     function saveAndRender() {
       localStorage.setItem('lifeos_data', JSON.stringify(state));
       document.getElementById('lcai-balance').textContent = state.lcai;
+      document.getElementById('currency-select').value = state.currency;
+      document.getElementById('monthly-budget').textContent = formatMoney(state.monthlyBudget);
 
       // Render Bills
       const billsList = document.getElementById('bills-list');
@@ -336,9 +389,9 @@
       let total = 0;
       state.bills.forEach((b, i) => {
         total += b.amount;
-        billsList.innerHTML += `<li><span>${b.name}</span><div><strong>£${b.amount}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
+        billsList.innerHTML += `<li><span>${b.name}</span><div><strong>${formatMoney(b.amount)}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
       });
-      document.getElementById('bills-total').textContent = `£${total}`;
+      document.getElementById('bills-total').textContent = formatMoney(total);
 
       // Render Shopping
       const shopList = document.getElementById('shopping-list');
@@ -351,7 +404,7 @@
       const remList = document.getElementById('reminders-list');
       remList.innerHTML = '';
       state.reminders.forEach((rem, i) => {
-        remList.innerHTML += `<li><span>${rem}</span><button class="btn-small" onclick="removeItem('reminders', ${i})">✕</button></li>`;
+        remList.innerHTML += `<li><span>${rem}</span><button class="btn-small" onclick="removeItem('reminders', ${i})">✕</button></div></li>`;
       });
     }
 
@@ -383,21 +436,20 @@
     }
 
     // Free Smart Router
-
-        // Free Smart Router
     function handleCommand() {
       const inputEl = document.getElementById('command-input');
       const text = inputEl.value.trim();
       if (!text) return;
 
       const lower = text.toLowerCase();
+      const hasCurrencySymbol = /[£$€₹¥₩]/.test(text);
 
-      if (lower.startsWith('bill') || lower.includes('£')) {
-        const match = text.match(/£?(\d+(\.\d+)?)/);
+      if (lower.startsWith('bill') || hasCurrencySymbol) {
+        const match = text.match(/(?:CN¥|JP¥|A\$|C\$|[£$€₹¥₩])?\s*(\d+(?:\.\d+)?)/i);
         const amount = match ? parseFloat(match[1]) : 0;
-        const name = text.replace(/bill|add|£\d+(\.\d+)?/gi, '').trim() || 'New Bill';
+        const name = text.replace(/bill|add|(?:CN¥|JP¥|A\$|C\$|[£$€₹¥₩])?\s*\d+(?:\.\d+)?/gi, '').trim() || 'New Bill';
         state.bills.push({ name, amount });
-        showReply(`💷 Added <strong>${name} (£${amount})</strong> to your Bills & Budget tracker.`);
+        showReply(`💳 Added <strong>${name} (${formatMoney(amount)})</strong> to your Bills & Budget tracker.`);
       } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add')) {
         const clean = text.replace(/^(buy|shop|add)\s+/i, '');
         const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
@@ -416,8 +468,8 @@
     function runBudgetAudit() {
       if (!spendLCAI(20)) return;
       const total = state.bills.reduce((sum, b) => sum + b.amount, 0);
-      const remaining = 1500 - total;
-      showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Your fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash this month. Tip: Setting aside £${Math.round(remaining * 0.2)} automatically on payday keeps your savings rate at 20%.`);
+      const remaining = state.monthlyBudget - total;
+      showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Your fixed bills total <strong>${formatMoney(total)}</strong>, leaving <strong>${formatMoney(remaining)}</strong> discretionary cash this month. Tip: Setting aside ${formatMoney(Math.max(0, Math.round(remaining * 0.2)))} automatically on payday keeps your savings rate at 20%.`);
     }
 
     function generateMealPlan() {
@@ -436,7 +488,7 @@
     function runPremiumDecision() {
       const q = document.getElementById('command-input').value.trim();
       if (!q) {
-        showReply(`💡 Type a decision question in the bar first (e.g., <em>"Should I fix my old laptop for £180 or buy a new one?"</em>), then click <strong>Deep Decision Co-Pilot</strong>.`);
+        showReply(`💡 Type a decision question in the bar first (e.g., <em>"Should I fix my old laptop for ${state.currency}180 or buy a new one?"</em>), then click <strong>Deep Decision Co-Pilot</strong>.`);
         return;
       }
       if (!spendLCAI(25)) return;
@@ -450,4 +502,3 @@
   </script>
 </body>
 </html>
-
