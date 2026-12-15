@@ -337,7 +337,7 @@
 </head>
 <body>
 
-  <header>
+    <header>
     <div class="logo">⚡ <span>LifeOS</span></div>
     <div class="header-controls">
       <select id="currency-select" class="currency-select" onchange="changeCurrency(this.value)" title="Select Currency">
@@ -352,11 +352,14 @@
         <option value="C$">C$ CAD</option>
       </select>
       <div class="wallet-bar">
-        <span class="lcai-badge">Wallet: <strong id="lcai-balance">500</strong> $LCAI</span>
-        <button class="btn-lcai" onclick="topUpLCAI()">+ Top Up 500 $LCAI</button>
+        <span class="wallet-addr" id="wallet-address">Demo Mode</span>
+        <span class="lcai-badge">Credits: <strong id="lcai-balance">500</strong> $LCAI</span>
+        <button class="btn-connect" id="connect-btn" onclick="connectWallet()">🔗 Connect Wallet</button>
+        <button class="btn-lcai" onclick="topUpLCAI()">+ Top Up</button>
       </div>
     </div>
   </header>
+
   <section class="ai-box">
     <h2>Ask LifeOS (e.g. "Add bill Internet 45", "Budget 2000", "Buy milk and eggs", "Dentist Friday 2pm", or ask a decision)</h2>
     <div class="input-row">
