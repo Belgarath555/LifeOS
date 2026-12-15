@@ -136,6 +136,17 @@
       background: rgba(56, 189, 248, 0.28);
     }
 
+    .btn-clear {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+    }
+
+    .btn-clear:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
     .btn-small {
       background: transparent;
       color: var(--muted);
@@ -145,7 +156,6 @@
     .btn-small:hover {
       color: var(--danger);
     }
-
     .ai-box {
       background: var(--card);
       padding: 20px;
@@ -274,10 +284,32 @@
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
       font-size: 0.92rem;
+      gap: 8px;
     }
 
     li:last-child {
       border-bottom: none;
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .done-text {
+      text-decoration: line-through;
+      color: var(--muted);
+      opacity: 0.7;
     }
 
     .tag {
@@ -325,7 +357,6 @@
       </div>
     </div>
   </header>
-
   <section class="ai-box">
     <h2>Ask LifeOS (e.g. "Add bill Internet 45", "Budget 2000", "Buy milk and eggs", "Dentist Friday 2pm", or ask a decision)</h2>
     <div class="input-row">
@@ -368,7 +399,7 @@
       <div>
         <div class="card-header">
           <h3>🛒 Smart Shopping List</h3>
-          <span class="tag">Auto-Sorted</span>
+          <button class="btn-clear" onclick="clearDone('shopping')">Clear Done</button>
         </div>
         <ul id="shopping-list"></ul>
       </div>
@@ -382,7 +413,7 @@
       <div>
         <div class="card-header">
           <h3>📅 Reminders & Appointments</h3>
-          <span class="tag">Schedule</span>
+          <button class="btn-clear" onclick="clearDone('reminders')">Clear Done</button>
         </div>
         <ul id="reminders-list"></ul>
       </div>
@@ -402,12 +433,21 @@
         { name: 'Electricity & Gas', amount: 115 },
         { name: 'Internet & Mobile', amount: 55 }
       ],
-      shopping: ['Oat milk', 'Sourdough bread', 'Coffee beans'],
-      reminders: ['Car service check — Thursday 10:00 AM', 'Call family — Sunday afternoon']
+      shopping: [
+        { text: 'Oat milk', done: false },
+        { text: 'Sourdough bread', done: false },
+        { text: 'Coffee beans', done: false }
+      ],
+      reminders: [
+        { text: 'Car service check — Thursday 10:00 AM', done: false },
+        { text: 'Call family — Sunday afternoon', done: false }
+      ]
     };
 
     if (!state.currency) state.currency = '£';
     if (!state.monthlyBudget) state.monthlyBudget = 1500;
+    state.shopping = state.shopping.map(item => typeof item === 'string' ? { text: item, done: false } : item);
+    state.reminders = state.reminders.map(rem => typeof rem === 'string' ? { text: rem, done: false } : rem);
 
     function formatMoney(amount) {
       return `${state.currency}${Number(amount).toLocaleString()}`;
@@ -429,6 +469,21 @@
         showReply(`💰 Monthly Budget updated to <strong>${formatMoney(cleaned)}</strong>.`);
       } else {
         showReply(`⚠️ Please enter a valid positive number for your budget.`);
+      }
+    }
+
+    function toggleDone(category, index) {
+      state[category][index].done = !state[category][index].done;
+      saveAndRender();
+    }
+
+    function clearDone(category) {
+      const before = state[category].length;
+      state[category] = state[category].filter(item => !item.done);
+      const removed = before - state[category].length;
+      saveAndRender();
+      if (removed > 0) {
+        showReply(`🧹 Cleared <strong>${removed}</strong> completed item${removed > 1 ? 's' : ''}.`);
       }
     }
 
@@ -458,13 +513,13 @@
       const shopList = document.getElementById('shopping-list');
       shopList.innerHTML = '';
       state.shopping.forEach((item, i) => {
-        shopList.innerHTML += `<li><span>${item}</span><button class="btn-small" onclick="removeItem('shopping', ${i})">✕</button></li>`;
+        shopList.innerHTML += `<li><label class="check-label"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleDone('shopping', ${i})" /><span class="${item.done ? 'done-text' : ''}">${item.text}</span></label><button class="btn-small" onclick="removeItem('shopping', ${i})">✕</button></li>`;
       });
 
       const remList = document.getElementById('reminders-list');
       remList.innerHTML = '';
       state.reminders.forEach((rem, i) => {
-        remList.innerHTML += `<li><span>${rem}</span><button class="btn-small" onclick="removeItem('reminders', ${i})">✕</button></li>`;
+        remList.innerHTML += `<li><label class="check-label"><input type="checkbox" ${rem.done ? 'checked' : ''} onchange="toggleDone('reminders', ${i})" /><span class="${rem.done ? 'done-text' : ''}">${rem.text}</span></label><button class="btn-small" onclick="removeItem('reminders', ${i})">✕</button></li>`;
       });
     }
 
@@ -518,10 +573,10 @@
       } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add')) {
         const clean = text.replace(/^(buy|shop|add)\s+/i, '');
         const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
-        state.shopping.push(...items);
+        items.forEach(t => state.shopping.push({ text: t, done: false }));
         showReply(`🛒 Added <strong>${items.join(', ')}</strong> to your Shopping List.`);
       } else {
-        state.reminders.push(text);
+        state.reminders.push({ text, done: false });
         showReply(`📅 Saved to Reminders & Appointments: <strong>"${text}"</strong>.`);
       }
 
@@ -539,14 +594,15 @@
     function generateMealPlan() {
       if (!spendLCAI(15)) return;
       const newItems = ['Chicken breasts', 'Basmati rice', 'Broccoli', 'Garlic & ginger', 'Soy sauce'];
-      state.shopping.push(...newItems);
+      newItems.forEach(t => state.shopping.push({ text: t, done: false }));
       saveAndRender();
       showReply(`✨ <strong>Lightchain AI Meal Plan (-15 $LCAI):</strong> Created a 3-day Stir-Fry & Roast Bowl plan and added <strong>${newItems.join(', ')}</strong> straight to your shopping list.`);
     }
 
     function optimizeDay() {
       if (!spendLCAI(15)) return;
-      showReply(`✨ <strong>Lightchain AI Schedule (-15 $LCAI):</strong> Grouped your ${state.reminders.length} reminders into morning deep-focus blocks and afternoon errands to minimize travel time.`);
+      const openTasks = state.reminders.filter(r => !r.done).length;
+      showReply(`✨ <strong>Lightchain AI Schedule (-15 $LCAI):</strong> Grouped your ${openTasks} active reminders into morning deep-focus blocks and afternoon errands to minimize travel time.`);
     }
 
     function runPremiumDecision() {
@@ -563,3 +619,4 @@
   </script>
 </body>
 </html>
+
