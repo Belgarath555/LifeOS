@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeOS — AI Personal Assistant</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263348;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --lcai: #a855f7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .wallet-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--lcai);
+    }
+
+    .lcai-badge {
+      color: #e9d5ff;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-lcai {
+      background: var(--lcai);
+      color: white;
+    }
+
+    .btn-lcai:hover {
+      opacity: 0.9;
+    }
+
+    .btn-small {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+    }
+
+    .btn-small:hover {
+      color: var(--danger);
+    }
+
+    /* AI Command Bar */
+    .ai-box {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .ai-box h2 {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .ai-reply {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    /* Dashboard Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-header h3 {
+      font-size: 1.1rem;
+    }
+
+    .budget-summary {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+
+    ul {
+      list-style: none;
+      margin-bottom: 16px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    li:last-child {
+      border-bottom: none;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      margin-left: 6px;
+    }
+
+    .premium-section {
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      margin-top: auto;
+    }
+
+    .premium-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">⚡ <span>LifeOS</span></div>
+    <div class="wallet-bar">
+      <span class="lcai-badge">Wallet: <strong id="lcai-balance">500</strong> $LCAI</span>
+      <button class="btn-lcai" onclick="topUpLCAI()">+ Top Up 500 $LCAI</button>
+    </div>
+  </header>
+
+  <!-- Smart AI Command Bar -->
+  <section class="ai-box">
+    <h2>Ask LifeOS (e.g. "Add bill Internet £45", "Buy milk and eggs", "Remind me Dentist Friday 2pm", or ask a decision)</h2>
+    <div class="input-row">
+      <input type="text" id="command-input" placeholder="Type a task, bill, grocery item, or everyday question..." onkeydown="if(event.key==='Enter') handleCommand()" />
+      <button class="btn-primary" onclick="handleCommand()">Send (Free)</button>
+      <button class="btn-lcai" onclick="runPremiumDecision()">✨ Deep Decision Co-Pilot (25 $LCAI)</button>
+    </div>
+    <div class="ai-reply" id="ai-reply"></div>
+  </section>
+
+  <!-- Main Dashboard Grid -->
+  <div class="grid">
+
+    <!-- Bills & Budget Card -->
+    <div class="card">
+      <div>
+        <div class="card-header">
+          <h3>💷 Bills & Budget</h3>
+          <span class="tag">Free Tracking</span>
+        </div>
+        <div class="budget-summary">
+          <span>Monthly Budget: <strong>£1,500</strong></span>
+          <span>Bills Total: <strong id="bills-total">£0</strong></span>
+        </div>
+        <ul id="bills-list"></ul>
+      </div>
+      <div class="premium-section">
+        <span class="premium-label">Lightchain AI Premium Task</span>
+        <button class="btn-lcai" style="width:100%" onclick="runBudgetAudit()">✨ Run AI Budget Audit (20 $LCAI)</button>
+      </div>
+    </div>
+
+    <!-- Shopping List Card -->
+    <div class="card">
+      <div>
+        <div class="card-header">
+          <h3>🛒 Smart Shopping List</h3>
+          <span class="tag">Auto-Sorted</span>
+        </div>
+        <ul id="shopping-list"></ul>
+      </div>
+      <div class="premium-section">
+        <span class="premium-label">Lightchain AI Premium Task</span>
+        <button class="btn-lcai" style="width:100%" onclick="generateMealPlan()">✨ Generate Meal Plan & List (15 $LCAI)</button>
+      </div>
+    </div>
+
+    <!-- Reminders & Appointments Card -->
+    <div class="card">
+      <div>
+        <div class="card-header">
+          <h3>📅 Reminders & Appointments</h3>
+          <span class="tag">Schedule</span>
+        </div>
+        <ul id="reminders-list"></ul>
+      </div>
+      <div class="premium-section">
+        <span class="premium-label">Lightchain AI Premium Task</span>
+        <button class="btn-lcai" style="width:100%" onclick="optimizeDay()">✨ Optimize My Daily Schedule (15 $LCAI)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Load saved data or set starter defaults
+    let state = JSON.parse(localStorage.getItem('lifeos_data')) || {
+      lcai: 500,
+      bills: [
+        { name: 'Electricity & Gas', amount: 115 },
+        { name: 'Council Tax', amount: 140 }
+      ],
+      shopping: ['Oat milk', 'Sourdough bread', 'Coffee beans'],
+      reminders: ['MOT car check — Thursday 10:00 AM', 'Call Mum — Sunday afternoon']
+    };
+
+    function saveAndRender() {
+      localStorage.setItem('lifeos_data', JSON.stringify(state));
+      document.getElementById('lcai-balance').textContent = state.lcai;
+
+      // Render Bills
+      const billsList = document.getElementById('bills-list');
+      billsList.innerHTML = '';
+      let total = 0;
+      state.bills.forEach((b, i) => {
+        total += b.amount;
+        billsList.innerHTML += `<li><span>${b.name}</span><div><strong>£${b.amount}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
+      });
+      document.getElementById('bills-total').textContent = `£${total}`;
+
+      // Render Shopping
+      const shopList = document.getElementById('shopping-list');
+      shopList.innerHTML = '';
+      state.shopping.forEach((item, i) => {
+        shopList.innerHTML += `<li><span>${item}</span><button class="btn-small" onclick="removeItem('shopping', ${i})">✕</button></li>`;
+      });
+
+      // Render Reminders
+      const remList = document.getElementById('reminders-list');
+      remList.innerHTML = '';
+      state.reminders.forEach((rem, i) => {
+        remList.innerHTML += `<li><span>${rem}</span><button class="btn-small" onclick="removeItem('reminders', ${i})">✕</button></li>`;
+      });
+    }
+
+    function showReply(text) {
+      const box = document.getElementById('ai-reply');
+      box.style.display = 'block';
+      box.innerHTML = text;
+    }
+
+    function spendLCAI(cost) {
+      if (state.lcai < cost) {
+        showReply(`⚠️ Not enough <strong>$LCAI</strong>! You need ${cost} $LCAI for this premium Lightchain task. Click <strong>+ Top Up</strong> in the top right.`);
+        return false;
+      }
+      state.lcai -= cost;
+      saveAndRender();
+      return true;
+    }
+
+    function topUpLCAI() {
+      state.lcai += 500;
+      saveAndRender();
+      showReply(`✅ Added <strong>500 $LCAI</strong> to your LifeOS wallet! (Next step: connect MetaMask / Lightchain Mainnet).`);
+    }
+
+    function removeItem(category, index) {
+      state[category].splice(index, 1);
+      saveAndRender();
+    }
+
+    // Free Smart Router
+
+        // Free Smart Router
+    function handleCommand() {
+      const inputEl = document.getElementById('command-input');
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      const lower = text.toLowerCase();
+
+      if (lower.startsWith('bill') || lower.includes('£')) {
+        const match = text.match(/£?(\d+(\.\d+)?)/);
+        const amount = match ? parseFloat(match[1]) : 0;
+        const name = text.replace(/bill|add|£\d+(\.\d+)?/gi, '').trim() || 'New Bill';
+        state.bills.push({ name, amount });
+        showReply(`💷 Added <strong>${name} (£${amount})</strong> to your Bills & Budget tracker.`);
+      } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add')) {
+        const clean = text.replace(/^(buy|shop|add)\s+/i, '');
+        const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
+        state.shopping.push(...items);
+        showReply(`🛒 Added <strong>${items.join(', ')}</strong> to your Shopping List.`);
+      } else {
+        state.reminders.push(text);
+        showReply(`📅 Saved to Reminders & Appointments: <strong>"${text}"</strong>.`);
+      }
+
+      inputEl.value = '';
+      saveAndRender();
+    }
+
+    // Premium Micro-Payment Tasks ($LCAI)
+    function runBudgetAudit() {
+      if (!spendLCAI(20)) return;
+      const total = state.bills.reduce((sum, b) => sum + b.amount, 0);
+      const remaining = 1500 - total;
+      showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Your fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash this month. Tip: Setting aside £${Math.round(remaining * 0.2)} automatically on payday keeps your savings rate at 20%.`);
+    }
+
+    function generateMealPlan() {
+      if (!spendLCAI(15)) return;
+      const newItems = ['Chicken breasts', 'Basmati rice', 'Broccoli', 'Garlic & ginger', 'Soy sauce'];
+      state.shopping.push(...newItems);
+      saveAndRender();
+      showReply(`✨ <strong>Lightchain AI Meal Plan (-15 $LCAI):</strong> Created a 3-day Stir-Fry & Roast Bowl plan and added <strong>${newItems.join(', ')}</strong> straight to your shopping list.`);
+    }
+
+    function optimizeDay() {
+      if (!spendLCAI(15)) return;
+      showReply(`✨ <strong>Lightchain AI Schedule (-15 $LCAI):</strong> Grouped your ${state.reminders.length} reminders into morning deep-focus blocks and afternoon errands to minimize travel time.`);
+    }
+
+    function runPremiumDecision() {
+      const q = document.getElementById('command-input').value.trim();
+      if (!q) {
+        showReply(`💡 Type a decision question in the bar first (e.g., <em>"Should I fix my old laptop for £180 or buy a new one?"</em>), then click <strong>Deep Decision Co-Pilot</strong>.`);
+        return;
+      }
+      if (!spendLCAI(25)) return;
+      showReply(`✨ <strong>Lightchain AI Decision Co-Pilot (-25 $LCAI) on "${q}":</strong><br>
+      • <strong>Option A (Quick/Low Cost):</strong> Best if you need an immediate fix under 12 months.<br>
+      • <strong>Option B (Long-Term Upgrade):</strong> Better value if repair costs exceed 40% of replacement price.<br>
+      <em>(Ready to wire to live Lightchain decentralized LLM inference!)</em>`);
+    }
+
+    saveAndRender();
+  </script>
+</body>
+</html>
+
