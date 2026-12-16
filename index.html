@@ -264,6 +264,39 @@
       justify-content: space-between;
       font-size: 0.9rem;
     }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .editable-budget {
+      cursor: pointer;
+      border-bottom: 1px dashed var(--accent);
+    }
 
     ul {
       list-style: none;
@@ -313,7 +346,8 @@
   <header>
     <div class="logo">⚡ <span>LifeOS</span></div>
     <div class="header-controls">
-      <button class="btn-outline" onclick="toggleSettings()">⚙️ API Key</button>
+      <button class="btn-outline" onclick="toggleSettings()">⚙️ API Key</button> <button class="btn-outline" onclick="exportLifeOS()">📥 Export</button>
+
       <div class="wallet-bar">
         <span class="lcai-badge">Wallet: <strong id="lcai-balance">500</strong> $LCAI</span>
         <button class="btn-topup" onclick="topUpLCAI()">+ Top Up</button>
@@ -377,9 +411,15 @@
           <span class="tag">Auto-Sorted</span>
         </div>
         <div class="budget-summary">
-          <span>Monthly Budget: <strong>£1,500</strong></span>
-          <span>Bills Total: <strong id="bills-total">£0</strong></span>
+         
+          <span>Budget: <strong id="budget-target" class="editable-budget" onclick="editBudget()" title="Click to edit">£1,500</strong></span>
+          <span>Bills: <strong id="bills-total">£0</strong></span>
+          <span>Left: <strong id="budget-left">£1,500</strong></span>
         </div>
+        <div class="progress-wrap"><div class="progress-fill" id="budget-bar"></div></div>
+
+         
+        
         <ul id="bills-list"></ul>
       </div>
       <div class="premium-section">
@@ -392,7 +432,7 @@
       <div>
         <div class="card-header">
           <h3>🛒 Smart Shopping List</h3>
-          <span class="tag">Essentials</span>
+         <button class="btn-small" onclick="clearChecked('shopping')">🧹 Clear Done</button>
         </div>
         <ul id="shopping-list"></ul>
       </div>
@@ -406,7 +446,7 @@
       <div>
         <div class="card-header">
           <h3>📅 Reminders & Appointments</h3>
-          <span class="tag">Schedule</span>
+         <button class="btn-small" onclick="clearChecked('reminders')">🧹 Clear Done</button>
         </div>
         <ul id="reminders-list"></ul>
       </div>
@@ -505,9 +545,55 @@
       }
     }
 
+   
+        function editBudget() {
+      const current = state.budget || 1500;
+      const val = prompt('Enter your Monthly Budget (£):', current);
+      if (val !== null && !isNaN(parseFloat(val)) && parseFloat(val) > 0) {
+        state.budget = parseFloat(val);
+        saveAndRender();
+      }
+    }
+
+    function toggleDone(category, index) {
+      const item = state[category][index];
+      if (typeof item === 'string') {
+        state[category][index] = { text: item, done: true };
+      } else {
+        item.done = !item.done;
+      }
+      saveAndRender();
+    }
+
+    function clearChecked(category) {
+      state[category] = state[category].filter(item => typeof item === 'string' || !item.done);
+      saveAndRender();
+    }
+
+    function exportLifeOS() {
+      const lines = [
+        `=== LifeOS Summary (${new Date().toLocaleDateString('en-GB')}) ===`,
+        `Wallet: ${state.lcai} $LCAI | Monthly Budget: £${state.budget || 1500}`,
+        `\n--- BILLS ---`,
+        ...state.bills.map(b => `• ${b.name} (${b.category || 'General'}): £${b.amount}`),
+        `\n--- SHOPPING LIST ---`,
+        ...state.shopping.map(s => typeof s === 'string' ? `[ ] ${s}` : `${s.done ? '[x]' : '[ ]'} ${s.text}`),
+        `\n--- REMINDERS ---`,
+        ...state.reminders.map(r => typeof r === 'string' ? `[ ] ${r}` : `${r.done ? '[x]' : '[ ]'} ${r.text}`)
+      ].join('\n');
+      const blob = new Blob([lines], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `LifeOS-Backup-${new Date().toISOString().slice(0,10)}.txt`;
+      a.click();
+      showReply(`📥 Downloaded your <strong>LifeOS summary</strong>!`);
+    }
+
     function saveAndRender() {
+      const budget = state.budget || 1500;
       localStorage.setItem('lifeos_data', JSON.stringify(state));
       document.getElementById('lcai-balance').textContent = state.lcai;
+      document.getElementById('budget-target').textContent = `£${budget}`;
 
       const billsList = document.getElementById('bills-list');
       billsList.innerHTML = '';
@@ -517,41 +603,24 @@
         const cat = b.category ? `<span class="item-meta">${b.category}</span>` : '';
         billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>£${b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
       });
+
+      const left = budget - total;
+      const pct = Math.min(100, Math.round((total / budget) * 100));
       document.getElementById('bills-total').textContent = `£${total.toFixed(2).replace(/\.00$/, '')}`;
+      document.getElementById('budget-left').textContent = `£${left.toFixed(2).replace(/\.00$/, '')}`;
+      const bar = document.getElementById('budget-bar');
+      bar.style.width = `${pct}%`;
+      bar.style.background = pct > 90 ? 'var(--danger)' : pct > 70 ? '#f59e0b' : 'var(--success)';
 
-      const shopList = document.getElementById('shopping-list');
-      shopList.innerHTML = '';
-      state.shopping.forEach((item, i) => {
-        shopList.innerHTML += `<li><span>${item}</span><button class="btn-small" onclick="removeItem('shopping', ${i})">✕</button></li>`;
+      ['shopping', 'reminders'].forEach(cat => {
+        const listEl = document.getElementById(`${cat}-list`);
+        listEl.innerHTML = '';
+        state[cat].forEach((entry, i) => {
+          const text = typeof entry === 'string' ? entry : entry.text;
+          const done = typeof entry === 'object' && entry.done;
+          listEl.innerHTML += `<li><label class="check-item ${done ? 'done' : ''}"><input type="checkbox" ${done ? 'checked' : ''} onchange="toggleDone('${cat}', ${i})"><span>${text}</span></label><button class="btn-small" onclick="removeItem('${cat}', ${i})">✕</button></li>`;
+        });
       });
-
-      const remList = document.getElementById('reminders-list');
-      remList.innerHTML = '';
-      state.reminders.forEach((rem, i) => {
-        remList.innerHTML += `<li><span>${rem}</span><button class="btn-small" onclick="removeItem('reminders', ${i})">✕</button></li>`;
-      });
-    }
-
-    function showReply(text) {
-      const box = document.getElementById('ai-reply');
-      box.style.display = 'block';
-      box.innerHTML = text;
-    }
-
-    function spendLCAI(cost) {
-      if (state.lcai < cost) {
-        showReply(`⚠️ Not enough <strong>$LCAI</strong>! You need ${cost} $LCAI. Click <strong>+ Top Up</strong> in the top bar.`);
-        return false;
-      }
-      state.lcai -= cost;
-      saveAndRender();
-      return true;
-    }
-
-    function topUpLCAI() {
-      state.lcai += 500;
-      saveAndRender();
-      showReply(`✅ Added <strong>500 $LCAI</strong>! Balance is now <strong>${state.lcai} $LCAI</strong>.`);
     }
 
     function removeItem(category, index) {
@@ -646,8 +715,14 @@
         } catch (err) {}
       }
 
-      const lower = text.toLowerCase();
-      if (lower.startsWith('bill') || lower.includes('£')) {
+            const lower = text.toLowerCase();
+      const isQuestion = text.endsWith('?') || /^(what|how|why|when|where|who|should|can|is|do)\b/i.test(lower);
+
+      if (isQuestion) {
+        const totalBills = state.bills.reduce((s, b) => s + b.amount, 0);
+        const left = (state.budget || 1500) - totalBills;
+        showReply(`💬 <strong>LifeOS Quick Answer:</strong> You currently have <strong>£${left}</strong> left in your monthly budget, <strong>${state.shopping.length}</strong> shopping items, and <strong>${state.reminders.length}</strong> reminders. <em>(Tip: Add an API key in ⚙️ API Key or click ✨ Deep Decision for full AI answers!)</em>`);
+      } else if (lower.startsWith('bill') || lower.includes('£')) {
         const match = text.match(/£?(\d+(\.\d+)?)/);
         const amount = match ? parseFloat(match[1]) : 0;
         const name = text.replace(/bill|add|£\d+(\.\d+)?/gi, '').trim() || 'New Bill';
@@ -656,10 +731,10 @@
       } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add')) {
         const clean = text.replace(/^(buy|shop|add)\s+/i, '');
         const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
-        state.shopping.push(...items);
+        state.shopping.push(...items.map(t => ({ text: t, done: false })));
         showReply(`🛒 Added <strong>${items.join(', ')}</strong> to your Shopping List.`);
       } else {
-        state.reminders.push(text);
+        state.reminders.push({ text, done: false });
         showReply(`📅 Saved to Reminders & Appointments: <strong>"${text}"</strong>.`);
       }
       saveAndRender();
