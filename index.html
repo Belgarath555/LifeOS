@@ -112,6 +112,19 @@
       border: 1px solid var(--border);
     }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-mic.listening {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+      animation: pulse 1.2s infinite;
+    }
+       
+
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
 
     .btn-topup {
       background: rgba(168, 85, 247, 0.2);
@@ -345,6 +358,8 @@
     </div>
     <div class="input-row">
       <input type="text" id="command-input" placeholder="e.g. 'Add bill Internet £45', 'Buy milk and eggs', 'Dentist Friday 2pm'..." onkeydown="if(event.key==='Enter') handleCommand()" />
+            <button class="btn-outline btn-mic" id="mic-btn" onclick="toggleVoiceInput()" title="Speak command">🎙️ Voice</button>
+
       <input type="file" id="receipt-file" accept="image/*" capture="environment" style="display:none" onchange="handleReceiptUpload(event)" />
       <button class="btn-outline" onclick="document.getElementById('receipt-file').click()">📷 Scan Receipt (5 $LCAI)</button>
       <button class="btn-primary" onclick="handleCommand()">Send (Free)</button>
@@ -717,6 +732,52 @@
         } catch (e) {}
       }
       showReply(`✨ <strong>Lightchain AI Decision Co-Pilot (-25 $LCAI) on "${q}":</strong><br>• <strong>Option A (Low Cost):</strong> Best for an immediate fix under 12 months.<br>• <strong>Option B (Upgrade):</strong> Better value if repair costs exceed 40% of replacement price.`);
+    }
+    let recognition = null;
+    let isListening = false;
+
+    function toggleVoiceInput() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const micBtn = document.getElementById('mic-btn');
+
+      if (!SpeechRecognition) {
+        showReply(`⚠️ Voice input isn't supported in this browser. Try Chrome, Edge, or Safari.`);
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-GB';
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.textContent = '🔴 Listening...';
+        micBtn.classList.add('listening');
+        showReply(`🎙️ <strong>Listening...</strong> Speak your bill, grocery item, or reminder now.`);
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('command-input').value = transcript;
+        handleCommand();
+      };
+
+      recognition.onerror = (event) => {
+        showReply(`⚠️ Voice error: <strong>${event.error}</strong>. Check microphone permissions in your browser.`);
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.textContent = '🎙️ Voice';
+        micBtn.classList.remove('listening');
+      };
+
+      recognition.start();
     }
 
     updateModeBadge();
