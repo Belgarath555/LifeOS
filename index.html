@@ -366,6 +366,10 @@
     }
 
   </style>
+    <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+
 </head>
 <body>
   <header>
@@ -963,6 +967,11 @@
 
     updateModeBadge();
     saveAndRender();
+  </script>
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
