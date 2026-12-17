@@ -589,31 +589,44 @@
       showReply(`📥 Downloaded your <strong>LifeOS summary</strong>!`);
     }
 
-    function saveAndRender() {
+       function saveAndRender() {
       const budget = state.budget || 1500;
       localStorage.setItem('lifeos_data', JSON.stringify(state));
-      document.getElementById('lcai-balance').textContent = state.lcai;
-      document.getElementById('budget-target').textContent = `£${budget}`;
+
+      const balEl = document.getElementById('lcai-balance');
+      if (balEl) balEl.textContent = state.lcai;
+
+      const targetEl = document.getElementById('budget-target');
+      if (targetEl) targetEl.textContent = `£${budget}`;
 
       const billsList = document.getElementById('bills-list');
-      billsList.innerHTML = '';
       let total = 0;
-      state.bills.forEach((b, i) => {
-        total += b.amount;
-        const cat = b.category ? `<span class="item-meta">${b.category}</span>` : '';
-        billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>£${b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
-      });
+      if (billsList) {
+        billsList.innerHTML = '';
+        state.bills.forEach((b, i) => {
+          total += b.amount;
+          const cat = b.category ? `<span class="item-meta">${b.category}</span>` : '';
+          billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>£${b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
+        });
+      }
 
       const left = budget - total;
       const pct = Math.min(100, Math.round((total / budget) * 100));
-      document.getElementById('bills-total').textContent = `£${total.toFixed(2).replace(/\.00$/, '')}`;
-      document.getElementById('budget-left').textContent = `£${left.toFixed(2).replace(/\.00$/, '')}`;
+      const totalEl = document.getElementById('bills-total');
+      if (totalEl) totalEl.textContent = `£${total.toFixed(2).replace(/\.00$/, '')}`;
+
+      const leftEl = document.getElementById('budget-left');
+      if (leftEl) leftEl.textContent = `£${left.toFixed(2).replace(/\.00$/, '')}`;
+
       const bar = document.getElementById('budget-bar');
-      bar.style.width = `${pct}%`;
-      bar.style.background = pct > 90 ? 'var(--danger)' : pct > 70 ? '#f59e0b' : 'var(--success)';
+      if (bar) {
+        bar.style.width = `${pct}%`;
+        bar.style.background = pct > 90 ? 'var(--danger)' : pct > 70 ? '#f59e0b' : 'var(--success)';
+      }
 
       ['shopping', 'reminders'].forEach(cat => {
         const listEl = document.getElementById(`${cat}-list`);
+        if (!listEl) return;
         listEl.innerHTML = '';
         state[cat].forEach((entry, i) => {
           const text = typeof entry === 'string' ? entry : entry.text;
