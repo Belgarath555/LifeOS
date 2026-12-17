@@ -464,6 +464,11 @@
           <h3>🛒 Smart Shopping List</h3>
          <button class="btn-small" onclick="clearChecked('shopping')">🧹 Clear Done</button>
         </div>
+                <div class="card-add">
+          <input type="text" id="quick-shop-input" placeholder="Add grocery item..." onkeydown="if(event.key==='Enter') quickAddShop()" />
+          <button class="btn-primary" onclick="quickAddShop()">+</button>
+        </div>
+
         <ul id="shopping-list"></ul>
       </div>
       <div class="premium-section">
@@ -799,7 +804,8 @@
         const name = text.replace(/bill|add|£\d+(\.\d+)?/gi, '').trim() || 'New Bill';
         state.bills.unshift({ name, amount, category: 'General' });
         showReply(`💷 Added <strong>${name} (£${amount})</strong> to your Bills & Budget tracker.`);
-      } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add')) {
+           } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add') || /\b(milk|bread|eggs|butter|cheese|apples|bananas|grapes|beans|coffee|tea|chicken|rice)\b/i.test(lower)) {
+
         const clean = text.replace(/^(buy|shop|add)\s+/i, '');
         const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
         state.shopping.unshift(...items.map(t => ({ text: t, done: false })));
