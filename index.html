@@ -739,15 +739,15 @@
         const match = text.match(/£?(\d+(\.\d+)?)/);
         const amount = match ? parseFloat(match[1]) : 0;
         const name = text.replace(/bill|add|£\d+(\.\d+)?/gi, '').trim() || 'New Bill';
-        state.bills.push({ name, amount, category: 'General' });
+        state.bills.unshift({ name, amount, category: 'General' });
         showReply(`💷 Added <strong>${name} (£${amount})</strong> to your Bills & Budget tracker.`);
       } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add')) {
         const clean = text.replace(/^(buy|shop|add)\s+/i, '');
         const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
-        state.shopping.push(...items.map(t => ({ text: t, done: false })));
+        state.shopping.unshift(...items.map(t => ({ text: t, done: false })));
         showReply(`🛒 Added <strong>${items.join(', ')}</strong> to your Shopping List.`);
       } else {
-        state.reminders.push({ text, done: false });
+        state.reminders.unshift({ text, done: false });
         showReply(`📅 Saved to Reminders & Appointments: <strong>"${text}"</strong>.`);
       }
       saveAndRender();
