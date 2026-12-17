@@ -640,6 +640,29 @@
       state[category].splice(index, 1);
       saveAndRender();
     }
+    function showReply(text) {
+      const box = document.getElementById('ai-reply');
+      if (!box) return;
+      box.style.display = 'block';
+      box.innerHTML = text;
+    }
+
+    function spendLCAI(cost) {
+      if (state.lcai < cost) {
+        showReply(`⚠️ Not enough <strong>$LCAI</strong>! You need ${cost} $LCAI. Click <strong>+ Top Up</strong> in the top bar.`);
+        return false;
+      }
+      state.lcai -= cost;
+      saveAndRender();
+      return true;
+    }
+
+    function topUpLCAI() {
+      state.lcai += 500;
+      saveAndRender();
+      showReply(`✅ Added <strong>500 $LCAI</strong>! Balance is now <strong>${state.lcai} $LCAI</strong>.`);
+    }
+
 
     async function callLiveAI(messages, maxTokens = 280) {
       const cfg = getApiConfig();
