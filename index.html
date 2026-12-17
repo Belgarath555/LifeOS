@@ -340,6 +340,31 @@
       margin-bottom: 8px;
       display: block;
     }
+        .card-add {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .card-add input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .card-add .amount-input {
+      max-width: 78px;
+    }
+
+    .card-add button {
+      padding: 8px 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -419,7 +444,12 @@
         <div class="progress-wrap"><div class="progress-fill" id="budget-bar"></div></div>
 
          
-        
+                <div class="card-add">
+          <input type="text" id="quick-bill-name" placeholder="Bill name..." onkeydown="if(event.key==='Enter') quickAddBill()" />
+          <input type="number" id="quick-bill-amt" class="amount-input" placeholder="£" step="0.01" onkeydown="if(event.key==='Enter') quickAddBill()" />
+          <button class="btn-primary" onclick="quickAddBill()">+</button>
+        </div>
+
         <ul id="bills-list"></ul>
       </div>
       <div class="premium-section">
@@ -448,6 +478,11 @@
           <h3>📅 Reminders & Appointments</h3>
          <button class="btn-small" onclick="clearChecked('reminders')">🧹 Clear Done</button>
         </div>
+                <div class="card-add">
+          <input type="text" id="quick-rem-input" placeholder="Add reminder..." onkeydown="if(event.key==='Enter') quickAddRem()" />
+          <button class="btn-primary" onclick="quickAddRem()">+</button>
+        </div>
+
         <ul id="reminders-list"></ul>
       </div>
       <div class="premium-section">
@@ -889,6 +924,35 @@
       };
 
       recognition.start();
+    }
+    function quickAddBill() {
+      const nameEl = document.getElementById('quick-bill-name');
+      const amtEl = document.getElementById('quick-bill-amt');
+      const name = nameEl.value.trim();
+      const amount = parseFloat(amtEl.value) || 0;
+      if (!name) return;
+      state.bills.unshift({ name, amount, category: 'General' });
+      nameEl.value = '';
+      amtEl.value = '';
+      saveAndRender();
+    }
+
+    function quickAddShop() {
+      const el = document.getElementById('quick-shop-input');
+      const items = el.value.split(/,| and /i).map(s => s.trim()).filter(Boolean);
+      if (!items.length) return;
+      state.shopping.unshift(...items.map(t => ({ text: t, done: false })));
+      el.value = '';
+      saveAndRender();
+    }
+
+    function quickAddRem() {
+      const el = document.getElementById('quick-rem-input');
+      const text = el.value.trim();
+      if (!text) return;
+      state.reminders.unshift({ text, done: false });
+      el.value = '';
+      saveAndRender();
     }
 
     updateModeBadge();
