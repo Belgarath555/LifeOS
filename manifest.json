@@ -1,20 +1,22 @@
 {
   "name": "LifeOS — AI Personal Assistant",
   "short_name": "LifeOS",
-  "start_url": "./index.html",
+  "start_url": "/LifeOS/",
+  "scope": "/LifeOS/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text x='50' y='68' font-size='60' text-anchor='middle'>⚡</text></svg>",
+      "src": "https://placeholder.com",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png"
     },
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text x='50' y='68' font-size='60' text-anchor='middle'>⚡</text></svg>",
+      "src": "https://placeholder.com",
       "sizes": "512x512",
-      "type": "image/svg+xml"
+      "type": "image/png"
     }
   ]
 }
+
