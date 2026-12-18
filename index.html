@@ -531,11 +531,12 @@
         </div>
 
         <ul id="reminders-list"></ul>
-      </div>
-      <div class="premium-section">
+       <div class="premium-section">
         <span class="premium-label">Lightchain AI Premium Task</span>
         <button class="btn-lcai" style="width:100%" onclick="optimizeDay()">✨ Optimize My Daily Schedule (0.10 $LCAI)</button>
       </div>
+      </div>
+     
     </div>
   </div>
 
@@ -602,7 +603,7 @@
 
         const discoveredWallets = [];
     window.addEventListener('eip6963:announceProvider', (event) => {
-      if (!discoveredWallets.some(w => w.info.uuid === event.detail.info.uuid)) {
+      if (!discoveredWallets.some(w => w.info.name === event.detail.info.name)) {
         discoveredWallets.push(event.detail);
       }
     });
