@@ -514,13 +514,13 @@
           <button class="btn-outline" onclick="printMealPlan()" title="Print kitchen recipe & list">🖨️ Print</button>
         </div>
       </div>
-
-      
-      </div>
     </div>
+      
+     
+  
 
     <div class="card">
-      <div>
+    
         <div class="card-header">
           <h3>📅 Reminders & Appointments</h3>
          <button class="btn-small" onclick="clearChecked('reminders')">🧹 Clear Done</button>
@@ -600,32 +600,57 @@
       showReply(`ℹ️ API key cleared. Switched back to <strong>Smart Local Demo</strong> mode.`);
     }
 
+        const discoveredWallets = [];
+    window.addEventListener('eip6963:announceProvider', (event) => {
+      if (!discoveredWallets.some(w => w.info.uuid === event.detail.info.uuid)) {
+        discoveredWallets.push(event.detail);
+      }
+    });
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+
     async function connectMetaMask() {
       const statusEl = document.getElementById('wallet-status');
       const btnEl = document.getElementById('connect-wallet-btn');
-      if (window.location.protocol === 'file:') {
-        showReply(`⚠️ <strong>MetaMask requires an <code>https://</code> link!</strong> Deploy this file to GitHub Pages or Netlify so MetaMask can connect.`);
+      let provider = window.ethereum;
+      let walletName = 'Wallet';
+
+      if (discoveredWallets.length === 1) {
+        provider = discoveredWallets[0].provider;
+        walletName = discoveredWallets[0].info.name;
+      } else if (discoveredWallets.length > 1) {
+        const list = discoveredWallets.map((w, i) => `${i + 1}. ${w.info.name}`).join('\n');
+        const choice = prompt(`Select a wallet to connect:\n${list}`, '1');
+        const idx = parseInt(choice, 10) - 1;
+        if (discoveredWallets[idx]) {
+          provider = discoveredWallets[idx].provider;
+          walletName = discoveredWallets[idx].info.name;
+        } else {
+          return;
+        }
+      }
+
+      if (!provider) {
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (isMobile) {
+          showReply(`📱 <strong>Mobile Wallet Tip:</strong> Open LifeOS inside your wallet's built-in browser — <a href="https://app.link" target="_blank" style="color:var(--accent);text-decoration:underline;">Tap here to open in MetaMask Mobile</a>.`);
+        } else {
+          showReply(`⚠️ No browser wallet detected. Install <strong>MetaMask</strong>, <strong>Rabby</strong>, or <strong>Coinbase Wallet</strong>, or continue using Demo Wallet Mode!`);
+        }
         return;
       }
-      if (typeof window.ethereum === 'undefined') {
-        statusEl.textContent = 'MetaMask not detected';
-        showReply(`🦊 <strong>MetaMask not found.</strong> Open your live LifeOS URL inside the MetaMask browser or install the extension.`);
-        return;
-      }
+
       try {
-        statusEl.textContent = 'Connecting...';
-        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const accounts = await provider.request({ method: 'eth_requestAccounts' });
         const addr = accounts[0];
-        const shortAddr = `${addr.slice(0, 6)}...${addr.slice(-4)}`;
-        statusEl.textContent = shortAddr;
+        statusEl.textContent = `${walletName}: ${addr.slice(0, 6)}...${addr.slice(-4)}`;
         statusEl.classList.add('connected');
-        btnEl.textContent = '✅ Connected';
-        showReply(`🦊 <strong>Wallet Connected:</strong> <code>${shortAddr}</code>.`);
+        btnEl.textContent = `✅ ${walletName}`;
+        showReply(`🔗 Connected <strong>${walletName}</strong> (<code>${addr}</code>) for Lightchain AI micro-billing!`);
       } catch (err) {
-        statusEl.textContent = 'Connection rejected';
-        showReply(`⚠️ MetaMask connection was cancelled (${err.message}).`);
+        showReply(`⚠️ Wallet connection cancelled.`);
       }
     }
+
     let activeBillFilter = 'All';
     let lastMealPlan = {
       title: '3-Day Stir-Fry & Roast Bowl Plan',
