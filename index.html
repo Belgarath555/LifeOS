@@ -235,7 +235,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
-      align-items: start;
+      align-items: stretch;
     }
 
     @media (max-width: 860px) {
@@ -252,7 +252,7 @@
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      
     }
 
     .card-header {
@@ -338,7 +338,7 @@
 
     .premium-section {
       border-top: 1px dashed var(--border);
-      padding-top: 12px;
+      padding-top: 14px;
       margin-top: auto;
     }
 
@@ -609,33 +609,26 @@
     });
     window.dispatchEvent(new Event('eip6963:requestProvider'));
 
-    async function connectMetaMask() {
+       function connectMetaMask() {
+      document.getElementById('wallet-modal').style.display = 'flex';
+    }
+
+    async function selectWallet(walletName, mobileDeepLink) {
+      document.getElementById('wallet-modal').style.display = 'none';
       const statusEl = document.getElementById('wallet-status');
       const btnEl = document.getElementById('connect-wallet-btn');
-      let provider = window.ethereum;
-      let walletName = 'Wallet';
 
-      if (discoveredWallets.length === 1) {
-        provider = discoveredWallets[0].provider;
-        walletName = discoveredWallets[0].info.name;
-      } else if (discoveredWallets.length > 1) {
-        const list = discoveredWallets.map((w, i) => `${i + 1}. ${w.info.name}`).join('\n');
-        const choice = prompt(`Select a wallet to connect:\n${list}`, '1');
-        const idx = parseInt(choice, 10) - 1;
-        if (discoveredWallets[idx]) {
-          provider = discoveredWallets[idx].provider;
-          walletName = discoveredWallets[idx].info.name;
-        } else {
-          return;
-        }
-      }
+      const match = discoveredWallets.find(w =>
+        w.info.name.toLowerCase().includes(walletName.split(' ')[0].toLowerCase())
+      );
+      const provider = match ? match.provider : window.ethereum;
 
       if (!provider) {
         const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        if (isMobile) {
-          showReply(`📱 <strong>Mobile Wallet Tip:</strong> Open LifeOS inside your wallet's built-in browser — <a href="https://app.link" target="_blank" style="color:var(--accent);text-decoration:underline;">Tap here to open in MetaMask Mobile</a>.`);
+        if (isMobile && mobileDeepLink) {
+          window.location.href = mobileDeepLink;
         } else {
-          showReply(`⚠️ No browser wallet detected. Install <strong>MetaMask</strong>, <strong>Rabby</strong>, or <strong>Coinbase Wallet</strong>, or continue using Demo Wallet Mode!`);
+          showReply(`⚠️ <strong>${walletName}</strong> wasn't detected in this browser. Install the ${walletName} extension or use Demo Wallet Mode!`);
         }
         return;
       }
@@ -648,7 +641,7 @@
         btnEl.textContent = `✅ ${walletName}`;
         showReply(`🔗 Connected <strong>${walletName}</strong> (<code>${addr}</code>) for Lightchain AI micro-billing!`);
       } catch (err) {
-        showReply(`⚠️ Wallet connection cancelled.`);
+        showReply(`⚠️ ${walletName} connection cancelled.`);
       }
     }
 
@@ -1142,5 +1135,21 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
+    <div class="modal-backdrop" id="wallet-modal">
+    <div class="modal" style="max-width:380px;">
+      <h3>🔗 Connect Web3 Wallet</h3>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Select a wallet for Lightchain AI ($LCAI) micro-billing:</p>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <button class="btn-outline" style="text-align:left; padding:12px;" onclick="selectWallet('MetaMask', 'https://app.link')">🦊 MetaMask</button>
+        <button class="btn-outline" style="text-align:left; padding:12px;" onclick="selectWallet('Trust Wallet', 'https://trustwallet.com')">🛡️ Trust Wallet</button>
+        <button class="btn-outline" style="text-align:left; padding:12px;" onclick="selectWallet('Coinbase Wallet', 'https://cb-w.com')">🔵 Coinbase Wallet</button>
+        <button class="btn-outline" style="text-align:left; padding:12px;" onclick="selectWallet('Rabby / Browser Wallet', '')">🐰 Rabby / Other Browser Wallet</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn-outline" onclick="document.getElementById('wallet-modal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
