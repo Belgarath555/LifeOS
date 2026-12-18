@@ -1135,8 +1135,9 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
-    <div class="modal-overlay" id="wallet-modal" style="display:none;">
-    <div class="modal" style="max-width:380px;">
+     <div id="wallet-modal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.82); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; width:100%; max-width:380px; box-shadow:0 20px 40px rgba(0,0,0,0.5);">
+
       <h3>🔗 Connect Web3 Wallet</h3>
       <p style="color:var(--muted); font-size:0.85rem; margin-bottom:14px;">Select a wallet for Lightchain AI ($LCAI) micro-billing:</p>
       <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
