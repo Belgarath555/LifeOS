@@ -28,7 +28,7 @@
       background-color: var(--bg);
       color: var(--text);
       padding: 20px;
-      max-width: 1140px;
+      max-width: 1260px;
       margin: 0 auto;
     }
 
@@ -231,11 +231,19 @@
       display: none;
     }
 
-    .grid {
+       .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
     }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
 
     .card {
       background: var(--card);
@@ -505,9 +513,9 @@
           <button class="btn-lcai" style="flex:1" onclick="generateMealPlan()">✨ Meal Plan (0.10 $LCAI)</button>
           <button class="btn-outline" onclick="printMealPlan()" title="Print kitchen recipe & list">🖨️ Print</button>
         </div>
-
+      
       </div>
-  
+    </div>
 
     <div class="card">
       <div>
