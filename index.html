@@ -507,7 +507,7 @@
         </div>
 
       </div>
-    </div>
+  
 
     <div class="card">
       <div>
@@ -616,6 +616,57 @@
         showReply(`⚠️ MetaMask connection was cancelled (${err.message}).`);
       }
     }
+    let activeBillFilter = 'All';
+    let lastMealPlan = {
+      title: '3-Day Stir-Fry & Roast Bowl Plan',
+      steps: [
+        'Day 1: Chicken & Broccoli Stir-Fry with garlic, ginger, soy sauce, and steamed basmati rice.',
+        'Day 2: Crispy Roast Chicken Bowl with leftover rice, roasted broccoli, and sesame drizzle.',
+        'Day 3: Quick Egg & Veg Fried Rice using remaining basmati rice and fresh greens.'
+      ],
+      ingredients: ['Chicken breasts', 'Basmati rice', 'Broccoli', 'Garlic & ginger', 'Soy sauce']
+    };
+
+    function setBillFilter(cat) {
+      activeBillFilter = cat;
+      saveAndRender();
+    }
+
+    function resetLCAI() {
+      state.lcai = 10;
+      saveAndRender();
+      showReply(`↺ Reset demo wallet balance to <strong>10.00 $LCAI</strong>.`);
+    }
+
+    function printMealPlan() {
+      const shopItems = state.shopping.map(s => typeof s === 'string' ? s : s.text);
+      const win = window.open('', '_blank', 'width=720,height=850');
+      if (!win) {
+        showReply(`⚠️ Pop-up blocked! Allow pop-ups for LifeOS to open the printable kitchen sheet.`);
+        return;
+      }
+      win.document.write(`
+        <html><head><title>LifeOS Kitchen Sheet</title>
+        <style>
+          body { font-family: Georgia, serif; padding: 32px; color: #111; max-width: 680px; margin: auto; line-height: 1.6; }
+          h1 { border-bottom: 2px solid #111; padding-bottom: 8px; font-size: 24px; }
+          h2 { margin-top: 24px; font-size: 18px; text-transform: uppercase; letter-spacing: 0.5px; }
+          li { margin-bottom: 8px; font-size: 16px; }
+          .box { border: 1px solid #999; padding: 16px; border-radius: 8px; background: #fafafa; }
+          @media print { button { display: none; } }
+        </style></head><body>
+        <button onclick="window.print()" style="padding:10px 18px; font-size:15px; cursor:pointer; margin-bottom:16px;">🖨️ Print This Kitchen Sheet</button>
+        <h1>⚡ LifeOS Kitchen & Meal Sheet</h1>
+        <p><strong>Date:</strong> ${new Date().toLocaleDateString('en-GB')}</p>
+        <h2>🍳 ${lastMealPlan.title}</h2>
+        <div class="box"><ol>${lastMealPlan.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
+        <h2>🛒 Shopping Checklist</h2>
+        <ul>${shopItems.map(i => `<li>☐ ${i}</li>`).join('')}</ul>
+        </body></html>
+      `);
+      win.document.close();
+      win.focus();
+    }
 
    
         function editBudget() {
@@ -666,7 +717,7 @@
       localStorage.setItem('lifeos_data', JSON.stringify(state));
 
       const balEl = document.getElementById('lcai-balance');
-      if (balEl) balEl.textContent = state.lcai;
+      if (balEl) balEl.textContent = Number(state.lcai).toFixed(2);
 
       const targetEl = document.getElementById('budget-target');
       if (targetEl) targetEl.textContent = `£${budget}`;
@@ -675,8 +726,17 @@
       let total = 0;
       if (billsList) {
         billsList.innerHTML = '';
+              const filterRow = document.getElementById('bill-filters');
+      const categories = ['All', ...new Set(state.bills.map(b => b.category || 'General'))];
+      if (filterRow) {
+        filterRow.innerHTML = categories.map(c =>
+          `<button class="filter-pill ${activeBillFilter === c ? 'active' : ''}" onclick="setBillFilter('${c}')">${c}</button>`
+        ).join('');
+      }
+
         state.bills.forEach((b, i) => {
-          total += b.amount;
+          total += b.amount;        if (activeBillFilter !== 'All' && (b.category || 'General') !== activeBillFilter) return;
+
           const cat = b.category ? `<span class="item-meta">${b.category}</span>` : '';
           billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>£${b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
         });
@@ -719,20 +779,20 @@
       box.innerHTML = text;
     }
 
-    function spendLCAI(cost) {
+       function spendLCAI(cost) {
       if (state.lcai < cost) {
-        showReply(`⚠️ Not enough <strong>$LCAI</strong>! You need ${cost} $LCAI. Click <strong>+ Top Up</strong> in the top bar.`);
+        showReply(`⚠️ Not enough <strong>$LCAI</strong>! You need ${cost} $LCAI. Click <strong>+ 10</strong> in the top bar.`);
         return false;
       }
-      state.lcai -= cost;
+      state.lcai = Math.round((state.lcai - cost) * 100) / 100;
       saveAndRender();
       return true;
     }
 
     function topUpLCAI() {
-      state.lcai += 500;
+      state.lcai = Math.round((state.lcai + 10) * 100) / 100;
       saveAndRender();
-      showReply(`✅ Added <strong>500 $LCAI</strong>! Balance is now <strong>${state.lcai} $LCAI</strong>.`);
+      showReply(`✅ Added <strong>10 $LCAI</strong>! Balance is now <strong>${state.lcai.toFixed(2)} $LCAI</strong>.`);
     }
 
 
@@ -753,7 +813,7 @@
 
     async function handleReceiptUpload(event) {
       const file = event.target.files[0];
-      if (!file || !spendLCAI(5)) { event.target.value = ''; return; }
+      if (!file || !spendLCAI(0.05)) { event.target.value = ''; return; }
 
       const reader = new FileReader();
       reader.onload = async function(e) {
@@ -850,7 +910,7 @@
     }
 
     async function runBudgetAudit() {
-      if (!spendLCAI(20)) return;
+      if (!spendLCAI(0.15)) return;
       const total = state.bills.reduce((sum, b) => sum + b.amount, 0);
       const remaining = 1500 - total;
       const cfg = getApiConfig();
@@ -866,7 +926,7 @@
     }
 
     async function generateMealPlan() {
-      if (!spendLCAI(15)) return;
+      if (!spendLCAI(0.10)) return;
       const cfg = getApiConfig();
       if (cfg.key) {
         try {
@@ -886,7 +946,7 @@
     }
 
     async function optimizeDay() {
-      if (!spendLCAI(15)) return;
+      if (!spendLCAI(0.10)) return;
       const cfg = getApiConfig();
       if (cfg.key) {
         try {
@@ -905,7 +965,7 @@
         showReply(`💡 Type a decision question first, then click <strong>Deep Decision</strong>.`);
         return;
       }
-      if (!spendLCAI(25)) return;
+      if (!spendLCAI(0.25)) return;
       const cfg = getApiConfig();
       if (cfg.key) {
         try {
