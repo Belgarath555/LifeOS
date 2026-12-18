@@ -925,24 +925,69 @@
       showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash. Setting aside <strong>£${Math.round(remaining * 0.2)}</strong> on payday keeps your savings rate at 20%.`);
     }
 
+       let mealPlanIndex = 0;
+
     async function generateMealPlan() {
       if (!spendLCAI(0.10)) return;
+      const currentItems = state.shopping.map(s => typeof s === 'string' ? s : s.text);
       const cfg = getApiConfig();
+
       if (cfg.key) {
         try {
-          showReply(`✨ Generating personalized meal plan (-15 $LCAI)...`);
-          const raw = await callLiveAI([{ role: 'user', content: `Shopping list: ${state.shopping.join(', ')}. Suggest a 3-day UK budget meal plan and 5 missing ingredients. Reply strictly in JSON: {"summary":"...", "ingredients":["..."]}` }], 220);
+          showReply(`✨ Generating personalized meal plan (-0.10 $LCAI)...`);
+          const raw = await callLiveAI([{
+            role: 'user',
+            content: `Current UK shopping list: ${currentItems.join(', ') || 'basic pantry items'}. Create a 3-day budget meal plan using these items plus 4 missing ingredients. Reply strictly in JSON: {"title":"...", "steps":["Day 1: ...", "Day 2: ...", "Day 3: ..."], "ingredients":["..."]}`
+          }], 260);
           const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          state.shopping.push(...parsed.ingredients);
+          lastMealPlan = {
+            title: parsed.title || 'Custom AI 3-Day Meal Plan',
+            steps: parsed.steps || [parsed.summary],
+            ingredients: parsed.ingredients || []
+          };
+          state.shopping.unshift(...lastMealPlan.ingredients.map(t => ({ text: t, done: false })));
           saveAndRender();
-          showReply(`✨ <strong>Lightchain AI Meal Plan (-15 $LCAI):</strong> ${parsed.summary}<br>Added <strong>${parsed.ingredients.join(', ')}</strong>.`);
+          showReply(`✨ <strong>${lastMealPlan.title} (-0.10 $LCAI):</strong><br>• ${lastMealPlan.steps.join('<br>• ')}<br><em>Added ${lastMealPlan.ingredients.join(', ')} to your shopping list — click <strong>🖨️ Print</strong> for your kitchen sheet!</em>`);
           return;
         } catch (e) {}
       }
-      const newItems = ['Chicken breasts', 'Basmati rice', 'Broccoli', 'Garlic & ginger', 'Soy sauce'];
-      state.shopping.push(...newItems);
+
+      const demoPlans = [
+        {
+          title: '3-Day Roast & Winter Comfort Plan',
+          steps: [
+            `Day 1: Herb-Roasted ${currentItems.includes('turkey') ? 'Turkey' : 'Chicken'} with caramelised onions, roast potatoes, and seasonal greens.`,
+            `Day 2: Hearty ${currentItems.includes('turkey') ? 'Turkey' : 'Chicken'} & Vegetable Soup with crusty sourdough bread.`,
+            `Day 3: Warm Spiced ${currentItems.includes('apples') ? 'Apple' : 'Fruit'} & Oat Crumble plus quick jacket potatoes with mature cheddar.`
+          ],
+          ingredients: ['Maris Piper potatoes', 'Seasonal greens', 'Vegetable stock cubes', 'Mature cheddar']
+        },
+        {
+          title: '3-Day Quick Midweek Stir-Fry & Bowl Plan',
+          steps: [
+            'Day 1: Garlic & Ginger Chicken Stir-Fry with broccoli, soy sauce, and steamed basmati rice.',
+            'Day 2: Crispy Teriyaki Rice Bowl with roasted vegetables and sesame seeds.',
+            'Day 3: 10-Minute Egg & Spring Onion Fried Rice using leftover rice.'
+          ],
+          ingredients: ['Chicken breasts', 'Basmati rice', 'Broccoli', 'Soy sauce']
+        },
+        {
+          title: '3-Day Mediterranean Pasta & Traybake Plan',
+          steps: [
+            'Day 1: Roasted Tomato, Garlic & Herb Penne Pasta topped with grated parmesan.',
+            'Day 2: One-Pan Mediterranean Sausage, Pepper & Red Onion Traybake.',
+            'Day 3: Creamy Tuscan Bean & Spinach Skillet with warm garlic flatbread.'
+          ],
+          ingredients: ['Penne pasta', 'Cherry tomatoes', 'Cannellini beans', 'Baby spinach']
+        }
+      ];
+
+      const chosen = demoPlans[mealPlanIndex % demoPlans.length];
+      mealPlanIndex++;
+      lastMealPlan = chosen;
+      state.shopping.unshift(...chosen.ingredients.map(t => ({ text: t, done: false })));
       saveAndRender();
-      showReply(`✨ <strong>Lightchain AI Meal Plan (-15 $LCAI):</strong> Added <strong>${newItems.join(', ')}</strong> for a 3-day Stir-Fry & Roast Bowl plan.`);
+      showReply(`✨ <strong>${chosen.title} (-0.10 $LCAI):</strong><br>• ${chosen.steps.join('<br>• ')}<br><em>Added ${chosen.ingredients.join(', ')} to your shopping list — click <strong>🖨️ Print</strong> for your kitchen sheet!</em>`);
     }
 
     async function optimizeDay() {
