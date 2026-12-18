@@ -364,6 +364,27 @@
     .card-add button {
       padding: 8px 12px;
     }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .filter-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
 
   </style>
     <link rel="manifest" href="manifest.json" />
@@ -377,12 +398,14 @@
     <div class="header-controls">
       <button class="btn-outline" onclick="toggleSettings()">⚙️ API Key</button> <button class="btn-outline" onclick="exportLifeOS()">📥 Export</button>
 
-      <div class="wallet-bar">
-        <span class="lcai-badge">Wallet: <strong id="lcai-balance">500</strong> $LCAI</span>
-        <button class="btn-topup" onclick="topUpLCAI()">+ Top Up</button>
+             <div class="wallet-bar">
+        <span class="lcai-badge">Wallet: <strong id="lcai-balance">10.00</strong> $LCAI</span>
+        <button class="btn-topup" onclick="topUpLCAI()">+ 10</button>
+        <button class="btn-small" onclick="resetLCAI()" title="Reset demo balance to 10 $LCAI">↺</button>
         <button class="btn-outline" id="connect-wallet-btn" onclick="connectMetaMask()">🦊 Connect Wallet</button>
         <span class="wallet-status" id="wallet-status">Not connected</span>
       </div>
+
     </div>
   </header>
 
@@ -424,9 +447,9 @@
             <button class="btn-outline btn-mic" id="mic-btn" onclick="toggleVoiceInput()" title="Speak command">🎙️ Voice</button>
 
       <input type="file" id="receipt-file" accept="image/*" capture="environment" style="display:none" onchange="handleReceiptUpload(event)" />
-      <button class="btn-outline" onclick="document.getElementById('receipt-file').click()">📷 Scan Receipt (5 $LCAI)</button>
+      <button class="btn-outline" onclick="document.getElementById('receipt-file').click()">📷 Scan Receipt (0.05 $LCAI)</button>
       <button class="btn-primary" onclick="handleCommand()">Send (Free)</button>
-      <button class="btn-lcai" onclick="runPremiumDecision()">✨ Deep Decision (25 $LCAI)</button>
+      <button class="btn-lcai" onclick="runPremiumDecision()">✨ Deep Decision (0.25 $LCAI)</button>
     </div>
     <img id="receipt-preview" class="receipt-preview" alt="Scanned receipt preview" />
     <div class="ai-reply" id="ai-reply"></div>
@@ -453,12 +476,13 @@
           <input type="number" id="quick-bill-amt" class="amount-input" placeholder="£" step="0.01" onkeydown="if(event.key==='Enter') quickAddBill()" />
           <button class="btn-primary" onclick="quickAddBill()">+</button>
         </div>
+        <div class="filter-row" id="bill-filters"></div>
 
         <ul id="bills-list"></ul>
       </div>
       <div class="premium-section">
         <span class="premium-label">Lightchain AI Premium Task</span>
-        <button class="btn-lcai" style="width:100%" onclick="runBudgetAudit()">✨ Run AI Budget Audit (20 $LCAI)</button>
+        <button class="btn-lcai" style="width:100%" onclick="runBudgetAudit()">✨ Run AI Budget Audit (0.15 $LCAI)</button>
       </div>
     </div>
 
@@ -477,7 +501,11 @@
       </div>
       <div class="premium-section">
         <span class="premium-label">Lightchain AI Premium Task</span>
-        <button class="btn-lcai" style="width:100%" onclick="generateMealPlan()">✨ Generate Meal Plan & List (15 $LCAI)</button>
+               <div style="display:flex; gap:8px;">
+          <button class="btn-lcai" style="flex:1" onclick="generateMealPlan()">✨ Meal Plan (0.10 $LCAI)</button>
+          <button class="btn-outline" onclick="printMealPlan()" title="Print kitchen recipe & list">🖨️ Print</button>
+        </div>
+
       </div>
     </div>
 
@@ -496,7 +524,7 @@
       </div>
       <div class="premium-section">
         <span class="premium-label">Lightchain AI Premium Task</span>
-        <button class="btn-lcai" style="width:100%" onclick="optimizeDay()">✨ Optimize My Daily Schedule (15 $LCAI)</button>
+        <button class="btn-lcai" style="width:100%" onclick="optimizeDay()">✨ Optimize My Daily Schedule (0.10 $LCAI)</button>
       </div>
     </div>
   </div>
