@@ -533,7 +533,7 @@
         <ul id="reminders-list"></ul>
        <div class="premium-section">
         <span class="premium-label">Lightchain AI Premium Task</span>
-        <button class="btn-lcai" style="width:100%" onclick="optimizeDay()">✨ Optimize My Daily Schedule (0.10 $LCAI)</button>
+                 <button class="btn-lcai" onclick="optimizeDay()">✨ Optimize Day (0.10 $LCAI)</button>
       </div>
       </div>
      
@@ -840,103 +840,63 @@
       return data.choices[0].message.content;
     }
 
-    async function handleReceiptUpload(event) {
+       async function handleReceiptUpload(event) {
       const file = event.target.files[0];
-      if (!file || !spendLCAI(0.05)) { event.target.value = ''; return; }
+      if (!file) return;
+      if (!spendLCAI(0.05)) { event.target.value = ''; return; }
 
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        const base64Image = e.target.result;
-        const preview = document.getElementById('receipt-preview');
-        preview.src = base64Image;
-        preview.style.display = 'block';
+      const cfg = getApiConfig();
+      const autoTickItems = (boughtList) => {
+        let ticked = 0;
+        state.shopping.forEach(item => {
+          const label = (typeof item === 'string' ? item : item.text).toLowerCase();
+          if (boughtList.some(b => label.includes(b.toLowerCase()) || b.toLowerCase().includes(label))) {
+            if (typeof item === 'object' && !item.done) {
+              item.done = true;
+              ticked++;
+            }
+          }
+        });
+        return ticked;
+      };
 
-        const cfg = getApiConfig();
-        showReply(`📷 <strong>Scanning receipt (-5 $LCAI)...</strong>`);
-
-        if (cfg.key) {
+      if (cfg.key) {
+        showReply(`📷 Scanning receipt with AI Vision (-0.05 $LCAI)...`);
+        const reader = new FileReader();
+        reader.onload = async () => {
           try {
             const raw = await callLiveAI([{
               role: 'user',
               content: [
-                { type: 'text', text: 'Extract merchant name, total GBP amount (number only), and category (Groceries, Utilities, Dining, Transport, or General) from this receipt. Reply strictly in JSON: {"name":"...", "amount": 12.34, "category":"..."}' },
-                { type: 'image_url', image_url: { url: base64Image } }
+                { type: 'text', text: 'Extract the store/biller name, total amount in GBP, category (Utilities, Groceries, Housing, General), and list of purchased items from this UK receipt. Reply strictly in JSON: {"name":"...", "amount": 0.00, "category":"Groceries", "items":["milk","bread"]}' },
+                { type: 'image_url', image_url: { url: reader.result } }
               ]
-            }], 150);
+            }], 220);
             const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
-            state.bills.push({ name: parsed.name || file.name, amount: Number(parsed.amount) || 0, category: parsed.category || 'Receipt Scan' });
+            state.bills.unshift({
+              name: parsed.name || file.name.replace(/\.[^.]+$/, ''),
+              amount: parseFloat(parsed.amount) || 0,
+              category: parsed.category || 'Groceries'
+            });
+            const ticked = autoTickItems(parsed.items || []);
             saveAndRender();
-            showReply(`✅ <strong>Receipt Auto-Sorted (-5 $LCAI):</strong> Added <strong>${parsed.name} (£${parsed.amount})</strong> under <em>${parsed.category}</em>.`);
-            return;
-          } catch (err) {}
-        }
-
-        const nameGuess = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ') || 'Scanned Receipt';
-        state.bills.push({ name: `Receipt: ${nameGuess}`, amount: 24.50, category: 'Scanned Receipt' });
+            showReply(`📷 <strong>AI Receipt Scanned (-0.05 $LCAI):</strong> Logged <strong>${parsed.name} (£${parsed.amount})</strong> under <em>${parsed.category}</em>${ticked ? ` and auto-ticked <strong>${ticked} matching item(s)</strong> off your Shopping List!` : '.'}`);
+          } catch (err) {
+            showReply(`⚠️ Could not read receipt automatically. Try a clearer photo or check your API key.`);
+          }
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ') || 'Supermarket Receipt';
+        const demoTotal = 28.45;
+        state.bills.unshift({ name: `${cleanName} (Scanned)`, amount: demoTotal, category: 'Groceries' });
+        const ticked = autoTickItems(['apples', 'grapes', 'turkey', 'onions', 'milk', 'bread', 'eggs']);
         saveAndRender();
-        showReply(`✅ <strong>Receipt Logged (-5 $LCAI):</strong> Added <strong>${nameGuess} (£24.50)</strong>. <em>(Add your Vision API key in ⚙️ API Key to read exact printed totals!)</em>`);
-      };
-      reader.readAsDataURL(file);
+        showReply(`📷 <strong>Receipt Scanned (Demo Mode, -0.05 $LCAI):</strong> Logged <strong>${cleanName} (£${demoTotal.toFixed(2)})</strong> under <em>Groceries</em>${ticked ? ` and auto-ticked <strong>${ticked} matching item(s)</strong> off your Shopping List!` : '.'}`);
+      }
       event.target.value = '';
     }
 
-    async function handleCommand() {
-      const inputEl = document.getElementById('command-input');
-      const text = inputEl.value.trim();
-      if (!text) return;
-      const cfg = getApiConfig();
-      inputEl.value = '';
-
-      if (cfg.key) {
-        try {
-          showReply(`⚡ Routing with Lightchain AI...`);
-          const raw = await callLiveAI([
-            { role: 'system', content: 'Classify user text into JSON: {"type":"bill"|"shopping"|"reminder", "items":[{"name":"...", "amount":0, "category":"..."}]}. Return JSON only.' },
-            { role: 'user', content: text }
-          ], 180);
-          const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
-          if (parsed.type === 'bill') {
-            parsed.items.forEach(b => state.bills.push({ name: b.name, amount: Number(b.amount) || 0, category: b.category || 'General' }));
-            showReply(`💷 AI Sorted into Bills: <strong>${parsed.items.map(b => `${b.name} (£${b.amount})`).join(', ')}</strong>.`);
-          } else if (parsed.type === 'shopping') {
-            const names = parsed.items.map(i => i.name);
-            state.shopping.push(...names);
-            showReply(`🛒 AI Added to Shopping List: <strong>${names.join(', ')}</strong>.`);
-          } else {
-            const names = parsed.items.map(i => i.name);
-            state.reminders.push(...names);
-            showReply(`📅 AI Saved Reminder: <strong>${names.join(', ')}</strong>.`);
-          }
-          saveAndRender();
-          return;
-        } catch (err) {}
-      }
-
-            const lower = text.toLowerCase();
-      const isQuestion = text.endsWith('?') || /^(what|how|why|when|where|who|should|can|is|do)\b/i.test(lower);
-
-      if (isQuestion) {
-        const totalBills = state.bills.reduce((s, b) => s + b.amount, 0);
-        const left = (state.budget || 1500) - totalBills;
-        showReply(`💬 <strong>LifeOS Quick Answer:</strong> You currently have <strong>£${left}</strong> left in your monthly budget, <strong>${state.shopping.length}</strong> shopping items, and <strong>${state.reminders.length}</strong> reminders. <em>(Tip: Add an API key in ⚙️ API Key or click ✨ Deep Decision for full AI answers!)</em>`);
-      } else if (lower.startsWith('bill') || lower.includes('£')) {
-        const match = text.match(/£?(\d+(\.\d+)?)/);
-        const amount = match ? parseFloat(match[1]) : 0;
-        const name = text.replace(/bill|add|£\d+(\.\d+)?/gi, '').trim() || 'New Bill';
-        state.bills.unshift({ name, amount, category: 'General' });
-        showReply(`💷 Added <strong>${name} (£${amount})</strong> to your Bills & Budget tracker.`);
-           } else if (lower.startsWith('buy') || lower.startsWith('shop') || lower.startsWith('add') || /\b(milk|bread|eggs|butter|cheese|apples|bananas|grapes|beans|coffee|tea|chicken|rice)\b/i.test(lower)) {
-
-        const clean = text.replace(/^(buy|shop|add)\s+/i, '');
-        const items = clean.split(/,| and /i).map(s => s.trim()).filter(Boolean);
-        state.shopping.unshift(...items.map(t => ({ text: t, done: false })));
-        showReply(`🛒 Added <strong>${items.join(', ')}</strong> to your Shopping List.`);
-      } else {
-        state.reminders.unshift({ text, done: false });
-        showReply(`📅 Saved to Reminders & Appointments: <strong>"${text}"</strong>.`);
-      }
-      saveAndRender();
-    }
 
     async function runBudgetAudit() {
       if (!spendLCAI(0.15)) return;
