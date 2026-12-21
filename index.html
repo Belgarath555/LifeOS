@@ -887,7 +887,9 @@
         };
         reader.readAsDataURL(file);
       } else {
-        const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ') || 'Supermarket Receipt';
+               const rawName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ').trim();
+        const cleanName = (!rawName || /^\d+$/.test(rawName)) ? 'Supermarket Receipt' : rawName;
+
         const demoTotal = 28.45;
         state.bills.unshift({ name: `${cleanName} (Scanned)`, amount: demoTotal, category: 'Groceries' });
         const ticked = autoTickItems(['apples', 'grapes', 'turkey', 'onions', 'milk', 'bread', 'eggs']);
