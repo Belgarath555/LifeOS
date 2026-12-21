@@ -984,13 +984,13 @@
       const cfg = getApiConfig();
       if (cfg.key) {
         try {
-          showReply(`✨ Optimizing schedule (-15 $LCAI)...`);
+          showReply(`✨ Optimizing schedule (-10 $LCAI)...`);
           const reply = await callLiveAI([{ role: 'user', content: `Organize these reminders into calm daily time blocks (HTML): ${state.reminders.join('; ')}` }], 200);
           showReply(`✨ <strong>Lightchain AI Schedule (-15 $LCAI):</strong><br>${reply}`);
           return;
         } catch (e) {}
       }
-      showReply(`✨ <strong>Lightchain AI Schedule (-15 $LCAI):</strong> Grouped your ${state.reminders.length} reminders into morning deep-focus blocks and afternoon errands.`);
+      showReply(`✨ <strong>Lightchain AI Schedule (-10 $LCAI):</strong> Grouped your ${state.reminders.length} reminders into morning deep-focus blocks and afternoon errands.`);
     }
 
     async function runPremiumDecision() {
