@@ -454,7 +454,7 @@
       <input type="text" id="command-input" placeholder="e.g. 'Add bill Internet £45', 'Buy milk and eggs', 'Dentist Friday 2pm'..." onkeydown="if(event.key==='Enter') handleCommand()" />
             <button class="btn-outline btn-mic" id="mic-btn" onclick="toggleVoiceInput()" title="Speak command">🎙️ Voice</button>
 
-      <input type="file" id="receipt-file" accept="image/*" capture="environment" style="display:none" onchange="handleReceiptUpload(event)" />
+      <input type="file" id="receipt-file" accept="image/*" style="display:none" onchange="handleReceiptUpload(event)" />
       <button class="btn-outline" onclick="document.getElementById('receipt-file').click()">📷 Scan Receipt (0.05 $LCAI)</button>
       <button class="btn-primary" onclick="handleCommand()">Send (Free)</button>
       <button class="btn-lcai" onclick="runPremiumDecision()">✨ Deep Decision (0.25 $LCAI)</button>
