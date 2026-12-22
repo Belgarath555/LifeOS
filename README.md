@@ -11,3 +11,4 @@ LifeOS is a zero-friction, mobile-first Progressive Web App (PWA) that unifies *
 - **Smart Receipt-to-Shopping Crossover:** Snap a photo of any receipt or utility bill to log the total under Bills & Budget *and* automatically tick off matching groceries on your Smart Shopping List.
 - **Kitchen Meal Planner & Large-Print Sheet:** Generates 3-day meal plans tailored to your current shopping list and opens a clean, large-font printable kitchen recipe & checklist sheet.
 - **Privacy-First & Installable PWA:** Runs locally in the browser with one-tap JSON backup/export and installs directly onto Android, iOS, and desktop home screens.
+- **Global 7-Currency Budgeting:** Switch between **GBP (£)**, **USD ($)**, **EUR (€)**, **JPY (¥)**, **KRW (₩)**, **INR (₹)**, and **CNY (CN¥)** with one click across budgets and itemized bills.
