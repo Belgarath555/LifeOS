@@ -786,17 +786,17 @@
           total += b.amount;        if (activeBillFilter !== 'All' && (b.category || 'General') !== activeBillFilter) return;
 
           const cat = b.category ? `<span class="item-meta">${b.category}</span>` : '';
-          billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>${cur}{b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
+          billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>${cur}${b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
         });
       }
 
       const left = budget - total;
       const pct = Math.min(100, Math.round((total / budget) * 100));
       const totalEl = document.getElementById('bills-total');
-      if (totalEl) totalEl.textContent = `${cur}{total.toFixed(2).replace(/\.00$/, '')}`;
+      if (totalEl) totalEl.textContent = `${cur}${total.toFixed(2).replace(/\.00$/, '')}`;
 
       const leftEl = document.getElementById('budget-left');
-      if (leftEl) leftEl.textContent = `${cur}{left.toFixed(2).replace(/\.00$/, '')}`;
+      if (leftEl) leftEl.textContent = `${cur}${left.toFixed(2).replace(/\.00$/, '')}`;
 
       const bar = document.getElementById('budget-bar');
       if (bar) {
