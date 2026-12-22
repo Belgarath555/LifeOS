@@ -405,6 +405,15 @@
     <div class="logo">⚡ <span>LifeOS</span></div>
     <div class="header-controls">
       <button class="btn-outline" onclick="toggleSettings()">⚙️ API Key</button> <button class="btn-outline" onclick="exportLifeOS()">📥 Export</button>
+        <select id="currency-select" onchange="setCurrency(this.value)" style="background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 8px; font-size:0.85rem;">
+          <option value="£">🇬🇧 £ GBP</option>
+          <option value="$">🇺🇸 $ USD</option>
+          <option value="€">🇪🇺 € EUR</option>
+          <option value="¥">🇯🇵 ¥ JPY</option>
+          <option value="₩">🇰🇷 ₩ KRW</option>
+          <option value="₹">🇮🇳 ₹ INR</option>
+          <option value="CN¥">🇨🇳 ¥ CNY</option>
+        </select>
 
              <div class="wallet-bar">
         <span class="lcai-badge">Wallet: <strong id="lcai-balance">10.00</strong> $LCAI</span>
@@ -542,7 +551,9 @@
 
   <script>
     let state = JSON.parse(localStorage.getItem('lifeos_data')) || {
-      lcai: 500,
+      lcai: 10,
+            currency: '£',
+
       bills: [
         { name: 'Electricity & Gas', amount: 115, category: 'Utilities' },
         { name: 'Council Tax', amount: 140, category: 'Housing' }
@@ -696,6 +707,10 @@
       win.document.close();
       win.focus();
     }
+    function setCurrency(sym) {
+      state.currency = sym;
+      saveAndRender();
+    }
 
    
         function editBudget() {
@@ -742,6 +757,10 @@
     }
 
        function saveAndRender() {
+               const cur = state.currency || '£';
+      const curSel = document.getElementById('currency-select');
+      if (curSel) curSel.value = cur;
+
       const budget = state.budget || 1500;
       localStorage.setItem('lifeos_data', JSON.stringify(state));
 
@@ -749,7 +768,7 @@
       if (balEl) balEl.textContent = Number(state.lcai).toFixed(2);
 
       const targetEl = document.getElementById('budget-target');
-      if (targetEl) targetEl.textContent = `£${budget}`;
+      if (targetEl) targetEl.textContent = `${cur}${budget}`;
 
       const billsList = document.getElementById('bills-list');
       let total = 0;
@@ -767,17 +786,17 @@
           total += b.amount;        if (activeBillFilter !== 'All' && (b.category || 'General') !== activeBillFilter) return;
 
           const cat = b.category ? `<span class="item-meta">${b.category}</span>` : '';
-          billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>£${b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
+          billsList.innerHTML += `<li><div><span>${b.name}</span>${cat}</div><div><strong>${cur}{b.amount.toFixed(2).replace(/\.00$/, '')}</strong> <button class="btn-small" onclick="removeItem('bills', ${i})">✕</button></div></li>`;
         });
       }
 
       const left = budget - total;
       const pct = Math.min(100, Math.round((total / budget) * 100));
       const totalEl = document.getElementById('bills-total');
-      if (totalEl) totalEl.textContent = `£${total.toFixed(2).replace(/\.00$/, '')}`;
+      if (totalEl) totalEl.textContent = `${cur}{total.toFixed(2).replace(/\.00$/, '')}`;
 
       const leftEl = document.getElementById('budget-left');
-      if (leftEl) leftEl.textContent = `£${left.toFixed(2).replace(/\.00$/, '')}`;
+      if (leftEl) leftEl.textContent = `${cur}{left.toFixed(2).replace(/\.00$/, '')}`;
 
       const bar = document.getElementById('budget-bar');
       if (bar) {
