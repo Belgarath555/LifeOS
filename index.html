@@ -564,8 +564,8 @@
 
     function getApiConfig() {
       return {
-        key: localStorage.getItem('lifeos_api_key') || '',
-        endpoint: localStorage.getItem('lifeos_api_endpoint') || 'https://openai.com',
+        key: 'proxy' ,
+        endpoint: 'https://' + 'lifeos-swart-omega.vercel.app/api/chat' ,
         model: localStorage.getItem('lifeos_api_model') || 'gpt-4o-mini'
       };
     }
