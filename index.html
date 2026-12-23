@@ -950,13 +950,16 @@
         const clean = raw.replace(/```json|```/g, '').trim();
         const data = JSON.parse(clean);
 
-               if (data.action === 'shopping' && Array.isArray(data.items)) {
-          data.items.forEach(item => state.shopping.push({ text: item, done: false }));
+                    if (data.action === 'shopping' && Array.isArray(data.items)) {
+          data.items.forEach(item => shopping.unshift({ text: item, done: false }));
         } else if (data.action === 'bill' && data.bill && data.bill.name) {
-          state.bills.unshift({ name: data.bill.name, amount: Number(data.bill.amount) || 0, category: data.bill.category || 'General' });
+          bills.unshift({ name: data.bill.name, amount: Number(data.bill.amount) || 0, category: data.bill.category || 'General' });
         } else if (data.action === 'reminder' && data.reminder) {
-          state.reminders.push({ text: data.reminder, done: false });
+          reminders.unshift({ text: data.reminder, done: false });
         }
+
+        saveAndRender();
+
 
 
         if (typeof saveState === 'function') saveState();
