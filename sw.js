@@ -2,8 +2,8 @@
 const rateLimit = new Map();
 
 const ALLOWED_ORIGINS = [
-  'https://vercel.app',
-  'https://github.io'
+  'https://' + 'lifeos-swart-omega.vercel.app',
+  'https://' + 'belgarath555.github.io'
 ];
 
 export default async function handler(req, res) {
@@ -58,7 +58,9 @@ export default async function handler(req, res) {
     // 3. Cap output tokens so nobody can send huge prompts to drain credits
     const safeMaxTokens = Math.min(Number(max_tokens) || 500, 800);
 
-    const response = await fetch('https://lightchain.ai', {
+    const lightchainUrl = 'https://' + 'chat-api.mainnet.' + 'lightchain.ai/v1/chat/completions';
+
+    const response = await fetch(lightchainUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
