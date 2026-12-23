@@ -934,6 +934,42 @@
       }
       showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash. Setting aside <strong>£${Math.round(remaining * 0.2)}</strong> on payday keeps your savings rate at 20%.`);
     }
+  async function handleCommand() {
+    const input = document.getElementById('command-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    const cfg = getApiConfig();
+
+    if (cfg.key) {
+      try {
+        showReply('🤖 Thinking via Lightchain Mainnet...');
+        const prompt = `You are LifeOS, a UK personal assistant. Analyze this user request: "${text}". Reply ONLY with valid JSON in this exact format (no markdown): {"action":"shopping"|"bill"|"reminder"|"chat","items":["item1"],"bill":{"name":"","amount":0,"category":"Utilities"},"reminder":"","reply":"Short friendly confirmation"}.`;
+        const raw = await callLiveAI([{ role: 'user', content: prompt }]);
+        const clean = raw.replace(/```json|```/g, '').trim();
+        const data = JSON.parse(clean);
+
+        if (data.action === 'shopping' && Array.isArray(data.items)) {
+          data.items.forEach(item => state.shopping.push(item));
+        } else if (data.action === 'bill' && data.bill && data.bill.name) {
+          state.bills.push({ name: data.bill.name, amount: Number(data.bill.amount) || 0, category: data.bill.category || 'General' });
+        } else if (data.action === 'reminder' && data.reminder) {
+          state.reminders.push(data.reminder);
+        }
+
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderAll === 'function') renderAll();
+        showReply(`✨ <strong>Lightchain AI:</strong> ${data.reply || 'Done!'}`);
+        return;
+      } catch (err) {
+        console.error('Live AI command error:', err);
+        showReply(`⚠️ <strong>AI Error:</strong> ${err.message}`);
+        return;
+      }
+    }
+    showReply(`✅ Noted: "${text}"`);
+  }
 
        let mealPlanIndex = 0;
 
