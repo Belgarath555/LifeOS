@@ -951,7 +951,7 @@
         const data = JSON.parse(clean);
 
                     if (data.action === 'shopping' && Array.isArray(data.items)) {
-          data.items.forEach(item => shopping.unshift({ text: item, done: false }));
+          data.items.forEach(item => state.shopping.unshift({ text: item, done: false }));
         } else if (data.action === 'bill' && data.bill && data.bill.name) {
          state.bills.unshift({ name: data.bill.name, amount: Number(data.bill.amount) || 0, category: data.bill.category || 'General' });
         } else if (data.action === 'reminder' && data.reminder) {
