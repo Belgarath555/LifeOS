@@ -1145,6 +1145,7 @@
       return 'General';
     }
 
+   
     function quickAddBill() {
       const inp = document.getElementById('quick-bill-input');
       const val = inp.value.trim();
@@ -1152,8 +1153,10 @@
       const numMatch = val.match(/(\d+(?:\.\d{1,2})?)/);
       const amount = numMatch ? parseFloat(numMatch[1]) : 0;
       const name = val.replace(/[£$€¥₩₹]?\s*\d+(?:\.\d{1,2})?/, '').trim() || 'Bill';
-      const category = (activeBillFilter && activeBillFilter !== 'All')
-        ? activeBillFilter
+      const activePill = document.querySelector('#bill-filters .active, .filter-btn.active');
+      const selectedTab = activePill ? activePill.textContent.trim() : 'All';
+      const category = (selectedTab && selectedTab !== 'All')
+        ? selectedTab
         : detectBillCategory(name);
       state.bills.unshift({ name, amount, category });
       inp.value = '';
