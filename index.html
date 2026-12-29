@@ -1146,20 +1146,20 @@
     }
 
    
-    function quickAddBill() {
-      const inp = document.getElementById('quick-bill-input');
-      const val = inp.value.trim();
-      if (!val) return;
-      const numMatch = val.match(/(\d+(?:\.\d{1,2})?)/);
-      const amount = numMatch ? parseFloat(numMatch[1]) : 0;
-      const name = val.replace(/[£$€¥₩₹]?\s*\d+(?:\.\d{1,2})?/, '').trim() || 'Bill';
-      const activePill = document.querySelector('#bill-filters .active, .filter-btn.active');
+       function quickAddBill() {
+      const nameInp = document.getElementById('quick-bill-name');
+      const amtInp = document.getElementById('quick-bill-amt');
+      const name = nameInp.value.trim();
+      const amount = parseFloat(amtInp.value) || 0;
+      if (!name) return;
+      const activePill = document.querySelector('#bill-filters .active');
       const selectedTab = activePill ? activePill.textContent.trim() : 'All';
       const category = (selectedTab && selectedTab !== 'All')
         ? selectedTab
         : detectBillCategory(name);
       state.bills.unshift({ name, amount, category });
-      inp.value = '';
+      nameInp.value = '';
+      amtInp.value = '';
       saveAndRender();
       showReply(`💷 Added <strong>${name}</strong> under <em>${category}</em>.`);
     }
