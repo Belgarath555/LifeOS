@@ -775,7 +775,8 @@
       if (billsList) {
         billsList.innerHTML = '';
               const filterRow = document.getElementById('bill-filters');
-      const categories = ['All', ...new Set(state.bills.map(b => b.category || 'General'))];
+           const cats = ['All', 'Utilities', 'General', 'Housing', 'Groceries'];
+
       if (filterRow) {
         filterRow.innerHTML = categories.map(c =>
           `<button class="filter-pill ${activeBillFilter === c ? 'active' : ''}" onclick="setBillFilter('${c}')">${c}</button>`
