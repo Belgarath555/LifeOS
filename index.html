@@ -820,12 +820,31 @@
       state[category].splice(index, 1);
       saveAndRender();
     }
-    function showReply(text) {
+       function toggleReplyMinimize() {
+      const body = document.getElementById('reply-body');
+      const btn = document.getElementById('reply-min-btn');
+      if (!body || !btn) return;
+      const isHidden = body.style.display === 'none';
+      body.style.display = isHidden ? 'block' : 'none';
+      btn.textContent = isHidden ? '− Minimize' : '+ Expand';
+    }
+
+    function showReply(html) {
       const box = document.getElementById('ai-reply');
       if (!box) return;
       box.style.display = 'block';
-      box.innerHTML = text;
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <span style="font-size:0.8rem; font-weight:600; color:var(--accent);">⚡ LifeOS Assistant</span>
+          <div style="display:flex; gap:6px;">
+            <button id="reply-min-btn" class="btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="toggleReplyMinimize()">− Minimize</button>
+            <button class="btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="document.getElementById('ai-reply').style.display='none'">✕</button>
+          </div>
+        </div>
+        <div id="reply-body">${html}</div>
+      `;
     }
+
 
        function spendLCAI(cost) {
       if (state.lcai < cost) {
@@ -1118,17 +1137,30 @@
 
       recognition.start();
     }
-    function quickAddBill() {
-      const nameEl = document.getElementById('quick-bill-name');
-      const amtEl = document.getElementById('quick-bill-amt');
-      const name = nameEl.value.trim();
-      const amount = parseFloat(amtEl.value) || 0;
-      if (!name) return;
-      state.bills.unshift({ name, amount, category: 'General' });
-      nameEl.value = '';
-      amtEl.value = '';
-      saveAndRender();
+       function detectBillCategory(name) {
+      const n = name.toLowerCase();
+      if (/mortg|motrg|rent|council|ground rent|lease/.test(n)) return 'Housing';
+      if (/water|gas|electric|broadband|wifi|internet|energy|phone|tv lic/.test(n)) return 'Utilities';
+      if (/tesco|asda|sainsbury|aldi|lidl|morrison|waitrose|grocer|supermarket|food/.test(n)) return 'Groceries';
+      return 'General';
     }
+
+    function quickAddBill() {
+      const inp = document.getElementById('quick-bill-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      const numMatch = val.match(/(\d+(?:\.\d{1,2})?)/);
+      const amount = numMatch ? parseFloat(numMatch[1]) : 0;
+      const name = val.replace(/[£$€¥₩₹]?\s*\d+(?:\.\d{1,2})?/, '').trim() || 'Bill';
+      const category = (activeBillFilter && activeBillFilter !== 'All')
+        ? activeBillFilter
+        : detectBillCategory(name);
+      state.bills.unshift({ name, amount, category });
+      inp.value = '';
+      saveAndRender();
+      showReply(`💷 Added <strong>${name}</strong> under <em>${category}</em>.`);
+    }
+
 
     function quickAddShop() {
       const el = document.getElementById('quick-shop-input');
