@@ -965,13 +965,17 @@
     if (cfg.key) {
       try {
         showReply('🤖 Thinking via Lightchain Mainnet...');
-        const prompt = `You are LifeOS, a UK personal assistant. Analyze this user request: "${text}". Reply ONLY with valid JSON in this exact format (no markdown): {"action":"shopping"|"bill"|"reminder"|"chat","items":["item1"],"bill":{"name":"","amount":0,"category":"Utilities"},"reminder":"","reply":"Short friendly confirmation"}.`;
+        const prompt = `You are LifeOS, a UK personal assistant. Analyze this user request: "${text}".Keep item quantities together on one line like "Milk (x2)" or "Bread (x3)"—never output duplicate rows for the same item.
+  Reply ONLY with valid JSON in this exact format (no markdown): {"action":"shopping"|"bill"|"reminder"|"chat","items":["item1"],"bill":{"name":"","amount":0,"category":"Utilities"},"reminder":"","reply":"Short friendly confirmation"}.`;
         const raw = await callLiveAI([{ role: 'user', content: prompt }]);
         const clean = raw.replace(/```json|```/g, '').trim();
         const data = JSON.parse(clean);
 
                     if (data.action === 'shopping' && Array.isArray(data.items)) {
-          data.items.forEach(item => state.shopping.unshift({ text: item, done: false }));
+         const counts = {};
+data.items.forEach(i => { const k = String(i).trim(); if (k) counts[k] = (counts[k] || 0) + 1; });
+Object.entries(counts).forEach(([k, n]) => state.shopping.unshift({ text: n > 1 ? `${k} (x${n})` : k, done: false }));
+
         } else if (data.action === 'bill' && data.bill && data.bill.name) {
          state.bills.unshift({ name: data.bill.name, amount: Number(data.bill.amount) || 0, category: data.bill.category || 'General' });
         } else if (data.action === 'reminder' && data.reminder) {
