@@ -1007,13 +1007,14 @@ Object.entries(counts).forEach(([k, n]) => state.shopping.unshift({ text: n > 1 
       const cfg = getApiConfig();
 
       if (cfg.key) {
-        try {
-          showReply(`✨ Generating personalized meal plan (-0.10 $LCAI)...`);
+              try {
+          showReply('✨ Generating personalized meal plan (-0.10 $LCAI)...');
           const raw = await callLiveAI([{
             role: 'user',
-            content: `Current UK shopping list: ${currentItems.join(', ') || 'basic pantry items'}. Create a 3-day budget meal plan using these items plus 4 missing ingredients. Reply strictly in JSON: {"title":"...", "steps":["Day 1: ...", "Day 2: ...", "Day 3: ..."], "ingredients":["..."]}`
-          }], 260);
-          const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+            content: `Current UK shopping list: ${currentItems.join(', ') || 'basic pantry items'}. Create a concise 3-day meal plan using these items plus 2-3 extra ingredients. Reply ONLY with compact JSON: {"title":"3-Day Meal Plan","steps":["Day 1: ...","Day 2: ...","Day 3: ..."],"ingredients":["item 1","item 2"]}`
+          }], 450);
+          const match = raw.match(/\{[\s\S]*\}/);
+          const parsed = JSON.parse(match ? match[0] : raw.trim());
           lastMealPlan = {
             title: parsed.title || 'Custom AI 3-Day Meal Plan',
             steps: parsed.steps || [parsed.summary],
@@ -1021,9 +1022,9 @@ Object.entries(counts).forEach(([k, n]) => state.shopping.unshift({ text: n > 1 
           };
           state.shopping.unshift(...lastMealPlan.ingredients.map(t => ({ text: t, done: false })));
           saveAndRender();
-          showReply(`✨ <strong>${lastMealPlan.title} (-0.10 $LCAI):</strong><br>• ${lastMealPlan.steps.join('<br>• ')}<br><em>Added ${lastMealPlan.ingredients.join(', ')} to your shopping list — click <strong>🖨️ Print</strong> for your kitchen sheet!</em>`);
+          showReply(`✨ <strong>${lastMealPlan.title}</strong> (-0.10 $LCAI)<br>• ${lastMealPlan.steps.join('<br>• ')}`);
           return;
-        } catch (e) {}
+        } catch (e) { console.warn('Meal plan fallback:', e); }
       }
 
       const demoPlans = [
