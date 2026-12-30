@@ -1,7 +1,9 @@
 # ⚡ LifeOS — AI Household & Personal Finance Co-Pilot
 
-**Live App:** https://belgarath555.github.io./LifeOS/  
-**Built for:** Build with Lightchain
+
+**Live App (Lightchain Mainnet AI):** https://lifeos-swart-omega.vercel.app/  
+**GitHub Pages Mirror:** https://belgarath.github.io/LifeOS/  
+**Built  for:** Build with Lightchain
 
 LifeOS is a zero-friction, mobile-first Progressive Web App (PWA) that unifies **UK household budgeting**, **smart grocery & meal planning**, and **daily reminders**—powered by ultra-low-cost **Lightchain AI (`$LCAI`)** micro-transactions (`0.05`–`0.25 $LCAI` per AI task) instead of recurring £10/month subscriptions.
 
