@@ -842,7 +842,8 @@
             <button class="btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="document.getElementById('ai-reply').style.display='none'">✕</button>
           </div>
         </div>
-        <div id="reply-body">${html}</div>
+               <div id="reply-body">${String(html).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</div>
+
       `;
     }
 
@@ -952,7 +953,7 @@
           return;
         } catch (e) {}
       }
-      showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash. Setting aside <strong>£${Math.round(remaining * 0.2)}</strong> on payday keeps your savings rate at 20%.`);
+      showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash. Setting aside <strong>£${Math.round(remaining * 0.15)}</strong> on payday keeps your savings rate at 20%.`);
     }
   async function handleCommand() {
     const input = document.getElementById('command-input');
