@@ -947,13 +947,13 @@
       const cfg = getApiConfig();
       if (cfg.key) {
         try {
-          showReply(`✨ Running live AI Budget Audit (-20 $LCAI)...`);
+          showReply(`✨ Running live AI Budget Audit (-0.15 $LCAI)...`);
           const reply = await callLiveAI([{ role: 'user', content: `UK personal finance co-pilot. Budget £1500, bills: ${JSON.stringify(state.bills)} (total £${total}, remaining £${remaining}). Give 3 crisp UK money-saving tips in HTML bullets.` }], 240);
           showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong><br>${reply}`);
           return;
         } catch (e) {}
       }
-      showReply(`✨ <strong>Lightchain AI Audit (-20 $LCAI):</strong> Fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash. Setting aside <strong>£${Math.round(remaining * 0.15)}</strong> on payday keeps your savings rate at 20%.`);
+      showReply(`✨ <strong>Lightchain AI Audit (-0.15 $LCAI):</strong> Fixed bills total <strong>£${total}</strong>, leaving <strong>£${remaining}</strong> discretionary cash. Setting aside <strong>£${Math.round(remaining * 0.15)}</strong> on payday keeps your savings rate at 20%.`);
     }
   async function handleCommand() {
     const input = document.getElementById('command-input');
